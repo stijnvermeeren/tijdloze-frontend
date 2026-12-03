@@ -4,11 +4,12 @@ div
     p
       make-links(text='Deze lijst toont het aantal keer dat een nummer vanop een bepaald album in een Tijdloze top 100 stond.')
   table.lijst.perVijf
-    tbody
+    thead
       tr
         th.r
         th.l Album
         th Noteringen
+    tbody
       tr(v-for='{position, entry} in rankingList')
         td.r {{position}}
         td.l

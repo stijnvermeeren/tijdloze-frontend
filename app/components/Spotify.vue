@@ -1,7 +1,7 @@
 <template lang="pug">
 iframe(
   :src="`https://open.spotify.com/embed/track/${spotifyId}?utm_source=generator`"
-  width="500"
+  :width="width"
   height="80"
   frameBorder="0"
   allowfullscreen
@@ -11,9 +11,12 @@ iframe(
 </template>
 
 <script setup lang="ts">
-defineProps<{
+withDefaults(defineProps<{
   spotifyId: string
-}>()
+  width?: number
+}>(), {
+  width: 500
+})
 </script>
 
 <style scoped>

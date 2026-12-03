@@ -12,12 +12,12 @@ table {
 table.lijst {
   margin: 0 auto 20px auto;
 
-  & tr:first-child {
+  & thead tr:last-child {
     & th, & td {
       border-bottom: 1px solid black;
     }
   }
-  & tr:last-child {
+  & tbody tr:last-child {
     & th, & td {
       border-bottom: none !important;
     }
@@ -86,13 +86,13 @@ table.lijst {
     white-space: normal;
   }
 
-  &.perEen tr, &.perVijf tr:nth-child(5n+1), & tr.lineAfter {
+  &.perEen tbody tr, &.perVijf tbody tr:nth-child(5n), & tbody tr.lineAfter {
     & td {
       border-bottom: 1px #888888 dotted;
     }
   }
 
-  & tr.inCurrentList {
+  & tbody tr.inCurrentList {
     & td:nth-child(2), & td:last-child {
       font-weight: bold;
     }

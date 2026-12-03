@@ -1,18 +1,15 @@
 <template lang="pug">
 Title {{album.title}} ({{album.artist.name}})
 div
-  div.flexTitle
-    page-title(icon='album' icon-alt='Album')
-      h2
-        album-title(:album="album")
-    ui-admin-link-btn(:to="`/admin/album/${album.id}`") Admin: album aanpassen
-
-  div Album van
-    = " "
-    strong
+  page-entity-header(:cover='album.cover' :show-cover='true')
+    template(#artist)
       artist-link(:artist='album.artist')
-    = " "
-    | uit {{ album.releaseYear }}.
+    template(#title)
+      album-title(:album='album')
+    template(#subtitle)
+      | Album uit {{album.releaseYear}}
+    template(#actions)
+      ui-admin-link-btn(:to="`/admin/album/${album.id}`") Admin: album aanpassen
 
   ui-tabs(:tabs="tabs")
     nuxt-page(keepalive :album="album" :songs="songs")
@@ -59,5 +56,3 @@ div
   })
 </script>
 
-<style scoped>
-</style>

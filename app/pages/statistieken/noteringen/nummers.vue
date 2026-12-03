@@ -4,11 +4,12 @@ div
     p
       make-links(text='Hoeveel verschillende nummers van eenzelfde artiest stonden ooit in een top 100 van de Tijdloze (niet noodzakelijk in hetzelfde jaar)?')
   table.lijst.perVijf
-    tbody
+    thead
       tr
         th.r
         th.l Artiest
         th Aantal nummers
+    tbody
       tr(v-for='{position, entry} in rankingList')
         td.r {{position}}
         td.l

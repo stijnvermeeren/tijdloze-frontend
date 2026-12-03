@@ -1,5 +1,5 @@
 <template lang="pug">
-in-current-list(:songs="album.songs")
+in-current-list(:songs="album.songs" hide-cover hide-subtitle)
 </template>
 
 

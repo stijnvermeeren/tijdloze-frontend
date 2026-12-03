@@ -1,6 +1,6 @@
 <template lang="pug">
 .itemWithMedia
-  div
+  div(v-if="$slots.media")
     slot(name="media")
   div
     div.title
@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 defineSlots<{
-  media(): void
+  media?(): void
   title(): void
   subtitle?(): void
   extra?(): void

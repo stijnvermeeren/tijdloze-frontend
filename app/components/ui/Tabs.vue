@@ -1,5 +1,5 @@
 <template lang="pug">
-ui-card
+div.tabs-container
   v-tabs.mb-6(show-arrows)
     v-tab(v-for='tab in tabs' :key='tab.to' :to="tab.to" exact)
       div {{tab.title}}
@@ -16,6 +16,10 @@ defineProps<{
 </script>
 
 <style scoped>
+.tabs-container {
+  margin: 20px 0;
+}
+
 :deep(.v-btn) {
   font-weight: bold;
 }

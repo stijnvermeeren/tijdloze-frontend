@@ -22,7 +22,7 @@ defineProps<{
 <style scoped>
   div.entry {
     display: flex;
-    height: 64px;
+    min-height: 64px;
     align-items: center;
 
     .position {

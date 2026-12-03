@@ -4,15 +4,16 @@ div
     p
       make-links(text='Deze tabel toont welke albums in een bepaalde editie van Tijdloze veel noteringen hadden.')
   table.lijst.perEen
-    tbody
+    thead
       tr
         th.r Jaar
         th
           table.valueSong
-            tbody
+            thead
               tr
                 th Not.
                 th.l Albums
+    tbody
       tr(v-for='{year, counts} in data')
         td.r
           year-link(:year='year')

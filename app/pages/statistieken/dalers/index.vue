@@ -1,10 +1,11 @@
 <template lang="pug">
 table.lijst.perVijf
-  tbody
+  thead
     tr
       th.r Jaar
       th Aantal
       th.l(colspan='3') Grootste daler
+  tbody
     tr(v-for='{year, entries, topEntry} in listData')
       td.r
         year-link(:year='year')
