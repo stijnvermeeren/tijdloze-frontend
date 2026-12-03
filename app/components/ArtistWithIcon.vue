@@ -1,7 +1,7 @@
 <template lang="pug">
 item-with-media
   template(#media)
-    v-icon.artistIcon(:icon="mdiAccountMusic" color="grey")
+    artist-icon
   template(#title)
     artist-link(v-if="!plainTitle" :artist="artist" :tabindex="tabindex")
     span(v-else) {{artist.name}}
@@ -9,7 +9,6 @@ item-with-media
 
 <script setup lang="ts">
 import type Artist from "~/orm/Artist";
-import { mdiAccountMusic } from "@mdi/js";
 
 defineProps<{
   artist: Artist
@@ -17,10 +16,3 @@ defineProps<{
   plainTitle?: boolean
 }>()
 </script>
-
-<style scoped>
-.artistIcon {
-  height: 56px;
-  width: 56px;
-}
-</style>

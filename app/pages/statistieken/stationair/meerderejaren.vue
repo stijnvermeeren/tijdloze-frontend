@@ -1,15 +1,16 @@
 <template lang="pug">
 table.lijst.perEen
-  tbody
+  thead
     tr
       th.r Aantal jaren
       th
         table.valueValueSong
-          tbody
+          thead
             tr
               th.i Jaren
               th.i Positie
               th.l Nummer
+  tbody
     tr(v-for='data in byNumberOfYears')
       td.r {{data.numberOfYears}}
       td

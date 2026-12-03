@@ -1,11 +1,12 @@
 <template lang="pug">
 table.lijst.perVijf
-  tbody
+  thead
     tr
       th
       th Jaar
       th.l Nummer
       th(colspan='2') Gestegen
+  tbody
     tr(v-for='{entry, position} in rankingList')
       td.r {{position}}
       td

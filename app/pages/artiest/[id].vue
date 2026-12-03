@@ -1,10 +1,11 @@
 <template lang="pug">
 Title {{artist.name}}
 div
-  div.flexTitle
-    page-title(icon='artist' icon-alt='Artiest')
-      h2 {{artist.name}}
-    ui-admin-link-btn(:to="`/admin/artist/${artist.id}`") Admin: artist aanpassen
+  page-entity-header(:show-artist-icon='true')
+    template(#title)
+      | {{artist.name}}
+    template(#actions)
+      ui-admin-link-btn(:to="`/admin/artist/${artist.id}`") Admin: artist aanpassen
 
   ui-tabs(:tabs="tabs")
     nuxt-page(keepalive :artist="artist" :songs="songs")
@@ -63,5 +64,3 @@ div
   })
 </script>
 
-<style scoped>
-</style>

@@ -1,17 +1,15 @@
 <template lang="pug">
-  in-current-list(:songs='[song]')
-
-  h4.mt-4 Alle noteringen
   entry-count(:songs='[song]')
-  .allPositions
-    template(v-for='(interval, index) in intervals')
-      div(v-if='index' :key="index")
-        div ...
-        div
-      div(v-for='year in interval' :key='year.yyyy')
-        div.year
-          year-link(:year='year' short)
-        div
+  table.lijst.song-entries
+    thead
+      tr
+        th.year Jaar
+        th.position Positie
+    tbody
+      tr(v-for='year in yearsWithEntries' :key='year.yyyy')
+        td.year
+          year-link(:year='year')
+        td.position
           position-with-change(:song='song' :year='year')
 </template>
 
@@ -26,19 +24,17 @@ const {years} = storeToRefs(useYearStore())
 const intervals = computed(() => {
   return allEntriesIntervals([props.song], years.value, true);
 })
+const yearsWithEntries = computed(() => intervals.value.flat().reverse())
 </script>
 
 <style scoped>
-div.allPositions {
-  text-align: center;
-  display: flex;
-  flex-wrap: wrap;
+table.song-entries {
+  width: 10rem;
+  max-width: 100%;
 
-  > div {
-    margin: 12px 12px;
-    min-width: 45px;
-    display: flex;
-    flex-direction: column;
+  tbody td {
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
   }
 }
 </style>

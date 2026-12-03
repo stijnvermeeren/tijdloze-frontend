@@ -61,8 +61,12 @@ div.container {
   .position-main {
     margin-bottom: -3px;
   }
+  :deep(.annotation) {
+    line-height: 1.1;
+  }
   div.previous, div.next {
     font-size: 60%;
+    line-height: 1.1;
     color: #777;
   }
   div.previous {
