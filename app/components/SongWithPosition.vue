@@ -3,7 +3,7 @@ div.entry
   div.position
     slot
       position-in-list(:song='song' :override-position="overridePosition" :year='year' :hide-previous-next="hidePreviousNext")
-  song-with-cover(:song="song" :attribution="attribution")
+  song-with-cover.song(:song="song" :attribution="attribution")
 </template>
 
 <script setup lang="ts">
@@ -27,7 +27,12 @@ defineProps<{
 
     .position {
       width: 80px;
+      font-size: 0.875rem;
       text-align: center;
+    }
+
+    .song {
+      font-size: 0.9375rem;
     }
   }
 </style>

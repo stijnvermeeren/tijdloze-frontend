@@ -8,7 +8,7 @@
     tbody
       tr(v-for='year in yearsWithEntries' :key='year.yyyy')
         td.year
-          year-link(:year='year' short)
+          year-link(:year='year')
         td.position
           position-with-change(:song='song' :year='year')
 </template>

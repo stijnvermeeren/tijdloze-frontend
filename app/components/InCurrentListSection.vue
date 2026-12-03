@@ -1,10 +1,14 @@
 <template lang="pug">
 transition-group.list(name="list" tag="div")
   div.entry(v-for="item in items" :key="item.song.id" :class="{ top100: item.section === 'top100', countdown: item.section === 'countdown' }")
-    div.previousPosition(:title="previousYear ? `Positie in ${previousYear.yyyy}` : undefined")
-      position-main(:position="previousYear ? item.song.position(previousYear, true) : undefined")
-    div.selectedPosition(:title="`Positie in ${year.yyyy}`")
-      position-with-change(:song="item.song" :year="year")
+    div.positionColumns
+      div.previousPosition(:title="previousYear ? `Positie in ${previousYear.yyyy}` : undefined")
+        .previousValue
+          position-main(:position="previousYear ? item.song.position(previousYear, true) : undefined")
+        position-annotation.changeSpacer(v-if="previousYear && item.song.position(year, true)" aria-hidden="true")
+          position-change(:position="item.song.position(year, true)" :previous-position="item.song.position(previousYear, true)")
+      div.selectedPosition(:title="`Positie in ${year.yyyy}`")
+        position-with-change(:song="item.song" :year="year")
     song-with-cover.song(:song="item.song" album-subtitle :hide-cover="hideCover" :hide-subtitle="hideSubtitle")
 </template>
 
@@ -76,6 +80,15 @@ const items = computed(() => {
 
 .song {
   min-width: 0;
+  font-size: 0.9375rem;
+}
+
+.positionColumns {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: var(--previous-position-width) var(--selected-position-width);
+  align-items: center;
+  font-size: 0.875rem;
 }
 
 .previousPosition, .selectedPosition {
@@ -84,7 +97,14 @@ const items = computed(() => {
 
 .previousPosition {
   color: #777;
-  font-size: 85%;
   padding-left: 6px;
+}
+
+.previousValue {
+  font-size: 85%;
+}
+
+.changeSpacer {
+  visibility: hidden;
 }
 </style>

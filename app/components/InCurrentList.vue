@@ -11,6 +11,7 @@ div.container
           v-list(density="compact")
             v-list-item(v-for="year in yearOptions" :key="year" :active="year === selectedYear.yyyy" :title="String(year)" @click="selectedYyyy = year")
         v-btn(:icon="mdiChevronRight" :disabled="!nextYear" aria-label="Volgend jaar" size="x-small" variant="text" @click="selectedYyyy = nextYear?.yyyy")
+      v-btn(:icon="mdiChevronDoubleRight" :disabled="selectedYear.yyyy === currentYear?.yyyy" aria-label="Terug naar huidig jaar" title="Terug naar huidig jaar" size="x-small" variant="text" @click="selectedYyyy = undefined")
     template(v-if="selectedYear" v-for="album in albums" :key="album.id")
       div.currentListHeader
         album-link(:album="album")
@@ -25,7 +26,7 @@ div.container
 import type Artist from "~/orm/Artist";
 import type Album from "~/orm/Album";
 import type Song from "~/orm/Song";
-import { mdiChevronLeft, mdiChevronRight } from '@mdi/js'
+import { mdiChevronDoubleRight, mdiChevronLeft, mdiChevronRight } from '@mdi/js'
 
 const props = withDefaults(defineProps<{
   songs?: Song[]
@@ -97,7 +98,7 @@ div.yearSelector {
 .previousYear {
   align-self: center;
   color: #777;
-  font-size: 95%;
+  font-size: calc(0.875rem * 0.85);
   text-align: center;
 }
 
@@ -105,6 +106,13 @@ div.yearSelector {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.yearSelector > .v-btn {
+  align-self: center;
+  justify-self: start;
+  width: 24px;
+  min-width: 24px;
 }
 
 .yearControls > .v-btn--icon {

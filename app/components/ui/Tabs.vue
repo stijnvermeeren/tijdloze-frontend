@@ -20,6 +20,10 @@ defineProps<{
   margin: 20px 0;
 }
 
+.v-tabs {
+  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.25);
+}
+
 :deep(.v-btn) {
   font-weight: bold;
 }
@@ -34,8 +38,7 @@ defineProps<{
 }
 
 :deep(.v-tab__slider) {
-  opacity: 0.25;
-  height: 1px;
+  opacity: 0;
 }
 :deep(.v-tab--selected .v-tab__slider) {
   opacity: 1;

@@ -98,7 +98,7 @@ definePageMeta({
   }
 
   .previous-year {
-    font-size: 95%;
+    font-size: calc(0.875rem * 0.85);
   }
 
   .previous-position {
