@@ -16,8 +16,8 @@ div.container
       div.currentListHeader
         album-link(:album="album")
         |  ({{album.releaseYear}})
-      in-current-list-section(:sections="[{ key: 'album', songs: albumSongs(album) }]" :year="selectedYear" :hide-cover="hideCover" :hide-subtitle="hideSubtitle")
-    in-current-list-section(v-if="selectedYear && songs.length" :sections="songSections" :year="selectedYear" :hide-cover="hideCover" :hide-subtitle="hideSubtitle")
+      in-current-list-section(:sections="[{ key: 'album', songs: albumSongs(album) }]" :year="selectedYear" :artist="artist" :hide-cover="hideCover" :hide-subtitle="hideSubtitle")
+    in-current-list-section(v-if="selectedYear && songs.length" :sections="songSections" :year="selectedYear" :artist="artist" :hide-cover="hideCover" :hide-subtitle="hideSubtitle")
   div(v-else)
     | Nog geen nummers in de Tijdloze.
 </template>

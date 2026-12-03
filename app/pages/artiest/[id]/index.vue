@@ -1,5 +1,5 @@
 <template lang="pug">
-  in-current-list(:songs='artist.allSongs')
+  in-current-list(:artist="artist" :songs='artist.allSongs')
 </template>
 
 

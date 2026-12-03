@@ -9,17 +9,19 @@ transition-group.list(name="list" tag="div")
           position-change(:position="item.song.position(year, true)" :previous-position="item.song.position(previousYear, true)")
       div.selectedPosition(:title="`Positie in ${year.yyyy}`")
         position-with-change(:song="item.song" :year="year")
-    song-with-cover.song(:song="item.song" album-subtitle :hide-cover="hideCover" :hide-subtitle="hideSubtitle")
+    song-with-cover.song(:song="item.song" :artist="artist" album-subtitle :hide-cover="hideCover" :hide-subtitle="hideSubtitle")
 </template>
 
 <script setup lang="ts">
 import type Song from '~/orm/Song';
 import type Year from '~/orm/Year';
+import type Artist from '~/orm/Artist';
 import { sortWith, ascend } from 'ramda';
 
 const props = defineProps<{
   sections: { key: string, songs: Song[] }[]
   year: Year
+  artist?: Artist
   hideCover?: boolean
   hideSubtitle?: boolean
 }>()
