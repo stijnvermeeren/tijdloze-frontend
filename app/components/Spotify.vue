@@ -13,7 +13,7 @@ iframe(
 <script setup lang="ts">
 withDefaults(defineProps<{
   spotifyId: string
-  width?: number
+  width?: number | string
 }>(), {
   width: 500
 })
