@@ -64,7 +64,7 @@ const song = computed<Song>(() => {
 const tabs = computed(() => {
   const prefix = `/nummer/${songId.value}-${song.value.slug}`
   const tabs = [
-    { to: `${prefix}/grafiek`, title: 'Op grafiek' },
+    { to: prefix, title: 'Op grafiek' },
     { to: `${prefix}/tijdloze`, title: `In de Tijdloze` }
   ]
   if (fullSongData.value?.lyrics) {
