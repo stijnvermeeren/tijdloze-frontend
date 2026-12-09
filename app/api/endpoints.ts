@@ -8,6 +8,7 @@ import { coreDataEndpoints } from './endpoints/core-data'
 import { crawlProcessEndpoints } from './endpoints/crawl-process'
 import { listEntryEndpoints } from './endpoints/list-entry'
 import { listExitEndpoints } from './endpoints/list-exit'
+import { managedCrawlEndpoints } from './endpoints/managed-crawl'
 import { mbdataEndpoints } from './endpoints/mbdata'
 import { musicbrainzEndpoints } from './endpoints/musicbrainz'
 import { pollEndpoints } from './endpoints/poll'
@@ -17,6 +18,7 @@ import { textEndpoints } from './endpoints/text'
 import { userEndpoints } from './endpoints/user'
 import { wikipediaEndpoints } from './endpoints/wikipedia'
 import { wikidataEndpoints } from './endpoints/wikidata'
+import { youtubeEndpoints } from './endpoints/youtube'
 import { yearEndpoints } from './endpoints/year'
 
 export type { ApiEndpoint, ApiMethod, MutationMethod, ReadOnlyMethod } from './endpoints/shared'
@@ -35,7 +37,9 @@ export const apiEndpoints = {
   musicbrainz: musicbrainzEndpoints,
   wikipedia: wikipediaEndpoints,
   wikidata: wikidataEndpoints,
+  youtube: youtubeEndpoints,
   crawlProcess: crawlProcessEndpoints,
+  managedCrawl: managedCrawlEndpoints,
   year: yearEndpoints,
   listEntry: listEntryEndpoints,
   listExit: listExitEndpoints,
