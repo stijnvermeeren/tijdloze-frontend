@@ -67,7 +67,7 @@ div
       :loading="starting.includes('Wikidata: song details')"
       @click="startCrawl(apiEndpoints.wikidata.crawlSongDetails(), 'Wikidata: song details')"
     ) Song details
-  ui-alert(v-if="startMessage" :type="startMessageType" :title="startMessage")
+  ui-alert(v-if="startMessage" :key="startMessageType" :type="startMessageType" :title="startMessage")
     nuxt-link(v-if="trackedCrawlId" to="/admin/crawl/status") Follow this crawl
 </template>
 
