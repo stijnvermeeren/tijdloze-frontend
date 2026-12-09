@@ -1,13 +1,7 @@
-<template lang="pug">
-d3-graph(:entries='entries' no-label)
-</template>
+<template></template>
 
 <script setup lang="ts">
-import type Song from '~/orm/Song'
-
-const props = defineProps<{ song: Song }>()
-const entries = useGraphEntries([props.song])
+definePageMeta({
+  middleware: (to) => navigateTo(to.path.replace(/\/grafiek$/, ''), { replace: true }),
+})
 </script>
-
-<style scoped>
-</style>

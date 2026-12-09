@@ -1,21 +1,22 @@
 <template lang="pug">
 .page-header
   .page-header-main
-    .page-header-cover(v-if='showCover')
-      album-cover(:cover='cover')
-    .page-header-cover(v-else-if='showArtistIcon')
-      artist-icon
-    .page-header-details
-      .page-header-artist(v-if='$slots.artist')
-        slot(name='artist')
-      h1.page-header-title
-        slot(name='title')
-      .page-header-subtitle(v-if='$slots.subtitle')
-        slot(name='subtitle')
-    .page-header-position(v-if='$slots.position')
-      slot(name='position')
-  .page-header-embeds(v-if='$slots.embeds')
-    slot(name='embeds')
+    .page-header-identity
+      .page-header-cover(v-if='showCover')
+        album-cover(:cover='cover' :size='80')
+      .page-header-cover(v-else-if='showArtistIcon')
+        artist-icon
+      .page-header-details
+        .page-header-artist(v-if='$slots.artist')
+          slot(name='artist')
+        h1.page-header-title
+          slot(name='title')
+        .page-header-subtitle(v-if='$slots.subtitle')
+          slot(name='subtitle')
+      .page-header-position(v-if='$slots.position')
+        slot(name='position')
+    .page-header-embeds(v-if='$slots.embeds')
+      slot(name='embeds')
 .page-header-actions(v-if='$slots.actions')
   slot(name='actions')
 </template>
@@ -40,29 +41,37 @@ withDefaults(defineProps<{
 
   .page-header-main {
     display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .page-header-identity {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: 80px minmax(0, 1fr);
+    grid-template-rows: auto auto;
     align-items: center;
-    column-gap: 12px;
+    column-gap: 24px;
+    row-gap: 12px;
   }
 
   .page-header-embeds {
-    margin-top: 24px;
+    flex: 0 0 20%;
+    min-width: 0;
+    max-width: 20%;
+    margin-left: auto;
   }
 
   .page-header-cover {
-    flex: 0 0 56px;
-    margin-right: 24px;
+    grid-column: 1;
+    grid-row: 1;
 
-    :deep(.cover) {
-      display: block;
-      width: 56px;
-      height: 56px;
-      object-fit: cover;
-    }
   }
 
   .page-header-details {
-    flex: 1;
-    min-width: 0;
+    grid-column: 2;
+    grid-row: 1;
     text-align: left;
   }
 
@@ -85,8 +94,8 @@ withDefaults(defineProps<{
   }
 
   .page-header-position {
-    flex: 0 0 auto;
-    text-align: center;
+    grid-column: 2;
+    grid-row: 2;
   }
 
   :slotted(.page-header-position-label) {
@@ -118,6 +127,14 @@ withDefaults(defineProps<{
 @media (max-width: 600px) {
   .page-header {
     padding: 16px 12px;
+
+    .page-header-main {
+      gap: 8px;
+    }
+
+    .page-header-identity {
+      column-gap: 8px;
+    }
 
     .page-header-title {
       font-size: clamp(1.2rem, 4.8vw, 1.55rem);
