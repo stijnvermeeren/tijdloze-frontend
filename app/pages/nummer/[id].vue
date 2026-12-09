@@ -21,16 +21,18 @@ Title {{song.title}} ({{song.artist.name}})
           .current-year {{currentYear.yyyy}}
           position-with-change.current-position(:song='song' :year='currentYear')
     template(v-if='fullSongData?.spotifyId || fullSongData?.youtubeVideoId' #embeds)
-      .media-embeds
-        .media-embed.spotify-embed(v-if='fullSongData?.spotifyId')
-          spotify-player(:spotify-id='fullSongData.spotifyId' :cover='song.album.cover' :width='280')
-        .media-embed.youtube-embed(v-if='fullSongData?.youtubeVideoId')
-          youtube-player(:video-id='fullSongData.youtubeVideoId')
+      song-media-player(
+        :title='song.title'
+        :cover='song.album.cover'
+        :spotify-id='fullSongData?.spotifyId'
+        :youtube-video-id='fullSongData?.youtubeVideoId'
+      )
     template(#actions)
       ui-admin-link-btn(:to="`/admin/song/${song.id}`") Admin: nummer aanpassen
 
   ui-tabs(:tabs="tabs")
     nuxt-page(keepalive :song="song" :full-song-data="fullSongData")
+
 </template>
 
 <script setup lang="ts">
@@ -62,8 +64,8 @@ const song = computed<Song>(() => {
 const tabs = computed(() => {
   const prefix = `/nummer/${songId.value}-${song.value.slug}`
   const tabs = [
-    { to: prefix, title: `In de Tijdloze` },
-    { to: `${prefix}/grafiek`, title: 'Op grafiek' }
+    { to: prefix, title: 'Op grafiek' },
+    { to: `${prefix}/tijdloze`, title: `In de Tijdloze` }
   ]
   if (fullSongData.value?.lyrics) {
     tabs.push({ to: `${prefix}/lyrics`, title: 'Lyrics' })
@@ -85,8 +87,12 @@ definePageMeta({
 
   .song-positions {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 24px;
+  }
+
+  .song-position {
+    text-align: center;
   }
 
   .previous-list-position {
@@ -113,16 +119,4 @@ definePageMeta({
     font-size: 1.5rem;
   }
 
-  div.media-embeds {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    column-gap: 10px;
-    row-gap: 16px;
-  }
-
-  .media-embed {
-    max-width: 100%;
-  }
 </style>

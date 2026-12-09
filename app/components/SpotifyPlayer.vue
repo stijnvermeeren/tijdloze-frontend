@@ -1,10 +1,12 @@
 <template lang="pug">
 button.spotify-preview(
-  v-if='!expanded'
+  v-if="mode === 'preview'"
   type='button'
   aria-label='Spotify afspelen'
   title='Spotify afspelen'
-  @click='expand'
+  :aria-pressed='active'
+  :class='{ "is-muted": active }'
+  @click='emit("activate")'
 )
   .spotify-preview-cover
     album-cover(:cover='cover')
@@ -20,12 +22,13 @@ import { mdiSpotify } from '@mdi/js'
 
 type SpotifyEmbedController = {
   play(): void
+  pause(): void
 }
 
 type SpotifyIframeApi = {
   createController(
     element: HTMLElement,
-    options: { uri: string; width: number; height: number },
+    options: { uri: string; width: number | string; height: number },
     callback: (controller: SpotifyEmbedController) => void
   ): void
 }
@@ -38,16 +41,25 @@ type SpotifyWindow = Window & {
 const props = withDefaults(defineProps<{
   spotifyId: string
   cover?: string
-  width?: number
+  width?: number | string
+  mode?: 'preview' | 'player'
+  active?: boolean
 }>(), {
-  width: 280
+  width: 280,
+  mode: 'preview',
+  active: false
 })
 
-const expanded = ref(false)
+const emit = defineEmits<{
+  activate: []
+}>()
+
 const apiFailed = ref(false)
 const embedContainer = useTemplateRef<HTMLDivElement>('embedContainer')
 
 let spotifyApiPromise: Promise<SpotifyIframeApi> | undefined
+let disposed = false
+let activeController: SpotifyEmbedController | undefined
 
 function loadSpotifyIframeApi(): Promise<SpotifyIframeApi> {
   const spotifyWindow = window as SpotifyWindow
@@ -74,29 +86,48 @@ function loadSpotifyIframeApi(): Promise<SpotifyIframeApi> {
   return spotifyApiPromise
 }
 
-async function expand() {
-  expanded.value = true
-  await nextTick()
-
+async function startPlayback() {
   try {
     const api = await loadSpotifyIframeApi()
-    if (!embedContainer.value) {
-      throw new Error('Spotify embed container was not mounted')
+    const container = embedContainer.value
+    if (disposed || !container) {
+      return
     }
     api.createController(
-      embedContainer.value,
+      container,
       {
         uri: `spotify:track:${props.spotifyId}`,
         width: props.width,
         height: 80
       },
-      controller => controller.play()
+      controller => {
+        if (disposed) {
+          controller.pause()
+          return
+        }
+        activeController = controller
+        controller.play()
+      }
     )
   } catch (error) {
-    console.error('Could not start Spotify playback from the preview click', error)
+    if (disposed) {
+      return
+    }
+    console.error('Could not start Spotify playback in the player window', error)
     apiFailed.value = true
   }
 }
+
+onMounted(() => {
+  if (props.mode === 'player') {
+    void startPlayback()
+  }
+})
+
+onBeforeUnmount(() => {
+  disposed = true
+  activeController?.pause()
+})
 </script>
 
 <style scoped>
@@ -105,7 +136,7 @@ async function expand() {
   display: grid;
   width: 150px;
   max-width: 100%;
-  aspect-ratio: 5 / 3;
+  aspect-ratio: 2 / 1;
   height: auto;
   padding: 0;
   overflow: hidden;
@@ -148,6 +179,11 @@ async function expand() {
 .spotify-preview:focus-visible {
   outline: 2px solid #1db954;
   outline-offset: 2px;
+}
+
+.spotify-preview.is-muted {
+  filter: grayscale(1);
+  opacity: 0.5;
 }
 
 .spotify-error {
