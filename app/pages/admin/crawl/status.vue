@@ -159,7 +159,7 @@ async function interruptCrawl(crawl: CrawlStatusView) {
 function forgetCrawl(id: string) {
   crawls.value = crawls.value.filter(crawl => crawl.id !== id)
   try {
-    saveTrackedCrawls(crawls.value)
+    saveTrackedCrawls(loadTrackedCrawls().filter(crawl => crawl.id !== id))
   } catch (error) {
     pageError.value = error instanceof Error ? error.message : 'Unable to update saved crawl tracking data.'
   }
