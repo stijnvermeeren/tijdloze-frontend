@@ -14,6 +14,7 @@
   import {useAuth0} from "@auth0/auth0-vue";
 
   let auth0: ReturnType<typeof useAuth0> | null = null
+  const config = useRuntimeConfig()
 
   const route = useRoute()
 
@@ -25,9 +26,17 @@
     auth0 = useAuth0()
   })
 
-  function logout() {
+  async function logout() {
     if (auth0) {
-      auth0.logout();
+      try {
+        await auth0.logout({
+          logoutParams: {
+            returnTo: config.public.auth0LogoutUri
+          }
+        })
+      } catch (error) {
+        console.error('Failed to log out from Auth0', error)
+      }
     }
   }
 </script>
