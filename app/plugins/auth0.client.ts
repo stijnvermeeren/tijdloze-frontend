@@ -1,9 +1,7 @@
-import {createAuth0, useAuth0} from '@auth0/auth0-vue';
-import {useAuthStore} from "~/stores/auth";
+import {createAuth0} from '@auth0/auth0-vue';
 
 export default defineNuxtPlugin((nuxtApp) => {
     const config = useRuntimeConfig()
-    const authStore = useAuthStore()
 
     nuxtApp.vueApp.use(
         createAuth0({

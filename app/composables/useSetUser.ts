@@ -7,23 +7,36 @@ export default async function (auth0: ReturnType<typeof useAuth0>) {
   const {$api} = useNuxtApp()
   const user = auth0.user.value
   if (user) {
-    useAuthStore().accessToken = await auth0.getAccessTokenSilently()
+    const authStore = useAuthStore()
+    try {
+      authStore.accessToken = await auth0.getAccessTokenSilently()
 
-    const data = {
-      name: user.name,
-      firstName: user.given_name,
-      lastName: user.family_name,
-      nickname: user.nickname,
-      email: user.email,
-      emailVerified: user.email_verified
-    };
-    useAuthStore().user = await $api(apiEndpoints.user.current(), data)
+      const data = {
+        name: user.name,
+        firstName: user.given_name,
+        lastName: user.family_name,
+        nickname: user.nickname,
+        email: user.email,
+        emailVerified: user.email_verified
+      }
+      authStore.user = await $api(apiEndpoints.user.current(), data)
+    } catch (error) {
+      authStore.user = null
+      authStore.accessToken = null
+      console.error('Failed to synchronize the Auth0 user with the application', error)
+      return false
+    }
 
-    // TODO don't do await, do it in the background instead
-    const pollData = await $api(apiEndpoints.poll.myVotes())
-    usePollStore().votes = pollData.votes;
+    try {
+      const pollData = await $api(apiEndpoints.poll.myVotes())
+      usePollStore().votes = pollData.votes
+    } catch (error) {
+      console.error('Failed to load the authenticated user poll votes', error)
+    }
+    return true
   } else {
     useAuthStore().user = null;
     useAuthStore().accessToken = null;
+    return false
   }
 }

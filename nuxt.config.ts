@@ -24,7 +24,7 @@ export default defineNuxtConfig({
       auth0ClientId: process.env.NUXT_PUBLIC_AUTH0_CLIENT_ID || "bDIm5fEwDBV0IBv5tRb48IPwLhFeysSB",
       auth0ClientDomain: process.env.NUXT_PUBLIC_AUTH0_CLIENT_DOMAIN || "stijnvermeeren-tijdloze-dev.eu.auth0.com",
       auth0Audience: process.env.NUXT_PUBLIC_AUTH0_AUDIENCE || "dev.tijdloze.stijnshome.be",
-      auth0CallbackUri: process.env.NUXT_PUBLIC_AUTH0_CALLBACK_URI || "http://localhost:3000/auth/callback",
+      auth0CallbackUri: process.env.NUXT_PUBLIC_AUTH0_CALLBACK_URI || "http://localhost:3000/auth/login",
       auth0LogoutUri: process.env.NUXT_PUBLIC_AUTH0_LOGOUT_URI || "http://localhost:3000/"
     }
   },

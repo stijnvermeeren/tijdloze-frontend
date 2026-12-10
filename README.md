@@ -29,32 +29,32 @@ If you don't want to use the Docker images, it is also possible to build and run
 ### Configuration
 
 The following environment variables can be defined (e.g. in a `.env` file) to configure the application:
-- `API_URI_CLIENT`
-- `API_URI_SERVER`
-- `AUTH0_CLIENT_ID`
-- `AUTH0_CLIENT_DOMAIN`
-- `AUTH0_AUDIENCE`
-- `AUTH0_CALLBACK_URI`
-- `AUTH0_LOGOUT_URI`
-- `GOOGLE_ANALYTICS_ID`
+- `NUXT_PUBLIC_API_URI_CLIENT`
+- `NUXT_PUBLIC_API_URI_SERVER`
+- `NUXT_PUBLIC_AUTH0_CLIENT_ID`
+- `NUXT_PUBLIC_AUTH0_CLIENT_DOMAIN`
+- `NUXT_PUBLIC_AUTH0_AUDIENCE`
+- `NUXT_PUBLIC_AUTH0_CALLBACK_URI`
+- `NUXT_PUBLIC_AUTH0_LOGOUT_URI`
+- `NUXT_PUBLIC_GOOGLE_ANALYTICS_ID`
 
 The defaults from [`nuxt.config.ts`](./nuxt.config.ts) should work out-of-the-box when running the API using default Docker Compose file.
 
 #### Available settings and defaults
 
 The URI for the API can be different on the client side (i.e. in the browser of a visitor of the website) and on the server side (i.e. in the Node.js process running Nuxt).
-- `API_URI_CLIENT=http://localhost:9000/`
-- `API_URI_SERVER=http://localhost:9000/`
+- `NUXT_PUBLIC_API_URI_CLIENT=http://localhost:9000/`
+- `NUXT_PUBLIC_API_URI_SERVER=http://localhost:9000/`
 
 The Tijdloze Website is designed to work with [Auth0](https://auth0.com/) for authentication and authorization. An Auth0 domain `stijnvermeeren-tijdloze-dev.eu.auth0.com` has been set up that can be used for development purposes (though without the ability to create new users beyond the ones listed above under _API and database_). To use your own Auth0 domain, these settings must be adjusted accordingly. 
-- `AUTH0_CLIENT_ID=bDIm5fEwDBV0IBv5tRb48IPwLhFeysSB`
-- `AUTH0_CLIENT_DOMAIN=stijnvermeeren-tijdloze-dev.eu.auth0.com`
-- `AUTH0_CALLBACK_URI=http://localhost:3000/auth/callback`
-- `AUTH0_LOGOUT_URI=http://localhost:3000/`
-- `AUTH0_AUDIENCE=dev.tijdloze.stijnshome.be`
+- `NUXT_PUBLIC_AUTH0_CLIENT_ID=bDIm5fEwDBV0IBv5tRb48IPwLhFeysSB`
+- `NUXT_PUBLIC_AUTH0_CLIENT_DOMAIN=stijnvermeeren-tijdloze-dev.eu.auth0.com`
+- `NUXT_PUBLIC_AUTH0_CALLBACK_URI=http://localhost:3000/auth/login`
+- `NUXT_PUBLIC_AUTH0_LOGOUT_URI=http://localhost:3000/`
+- `NUXT_PUBLIC_AUTH0_AUDIENCE=dev.tijdloze.stijnshome.be`
 
 An optional [Google Analytics](https://analytics.google.com/analytics/web/#/) ID can be provided to activate web tracking.
-- `GOOGLE_ANALYTICS_ID=` 
+- `NUXT_PUBLIC_GOOGLE_ANALYTICS_ID=` 
 
 ### Install all dependencies
 
