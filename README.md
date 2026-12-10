@@ -36,7 +36,7 @@ The following environment variables can be defined (e.g. in a `.env` file) to co
 - `NUXT_PUBLIC_AUTH0_AUDIENCE`
 - `NUXT_PUBLIC_AUTH0_CALLBACK_URI`
 - `NUXT_PUBLIC_AUTH0_LOGOUT_URI`
-- `NUXT_PUBLIC_GOOGLE_ANALYTICS_ID`
+- `NUXT_PUBLIC_GTAG_ID`
 
 The defaults from [`nuxt.config.ts`](./nuxt.config.ts) should work out-of-the-box when running the API using default Docker Compose file.
 
@@ -54,7 +54,7 @@ The Tijdloze Website is designed to work with [Auth0](https://auth0.com/) for au
 - `NUXT_PUBLIC_AUTH0_AUDIENCE=dev.tijdloze.stijnshome.be`
 
 An optional [Google Analytics](https://analytics.google.com/analytics/web/#/) ID can be provided to activate web tracking.
-- `NUXT_PUBLIC_GOOGLE_ANALYTICS_ID=` 
+- `NUXT_PUBLIC_GTAG_ID=`
 
 ### Install all dependencies
 
