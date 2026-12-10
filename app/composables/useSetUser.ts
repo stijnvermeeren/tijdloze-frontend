@@ -27,12 +27,13 @@ export default async function (auth0: ReturnType<typeof useAuth0>) {
       return false
     }
 
-    try {
-      const pollData = await $api(apiEndpoints.poll.myVotes())
-      usePollStore().votes = pollData.votes
-    } catch (error) {
-      console.error('Failed to load the authenticated user poll votes', error)
-    }
+    void $api(apiEndpoints.poll.myVotes())
+      .then(pollData => {
+        usePollStore().votes = pollData.votes
+      })
+      .catch(error => {
+        console.error('Failed to load the authenticated user poll votes', error)
+      })
     return true
   } else {
     useAuthStore().user = null;
