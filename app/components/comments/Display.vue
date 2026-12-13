@@ -5,7 +5,8 @@ comments-sheet(v-if="!isDeleted || isAdmin" ref="commentSheet" :class="{'mine': 
       user-avatar(v-if="comment.userId" :id="comment.userId" :user-name="comment.name" :is-admin="comment.isAdmin")
       span.legacyName(v-else) {{ comment.name }}
       span.created(v-tooltip="`Gepubliceerd: ${useDateFormat(comment.created)}`")
-        | {{ createdAgo }}
+        NuxtTime(v-if="createdIsRecent" :datetime="comment.created" locale="nl" relative)
+        template(v-else) {{ useDateFormat(comment.created) }}
       span.updated(v-if="showUpdated")
         | (
         span(v-tooltip="`Laatste wijziging: ${useDateFormat(comment.updated)}`") gewijzigd
@@ -39,7 +40,14 @@ const props = defineProps<{
 }>()
 
 const agoMaxDays = 7
-const createdAgo = computed(() => useDateFormat(props.comment.created, {agoMaxDays}))
+const relativeTimeReference = useState('comment-relative-time-reference', () => Date.now())
+const createdIsRecent = computed(() =>
+  relativeTimeReference.value - new Date(props.comment.created).getTime() < agoMaxDays * 24 * 60 * 60 * 1000
+)
+
+onMounted(() => {
+  relativeTimeReference.value = Date.now()
+})
 
 const isDeleted = ref(!!props.comment.deleted)
 const message = ref(props.comment.message)
