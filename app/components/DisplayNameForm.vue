@@ -21,11 +21,12 @@ defineProps<{ cancellable?: boolean }>()
 const emit = defineEmits<{ saved: []; cancel: [] }>()
 const authStore = useAuthStore()
 const { $api } = useNuxtApp()
-const suggestedName = authStore.displayNameWithFallback ?? ''
+let suggestedName = authStore.displayNameWithFallback ?? ''
 const trimmedSuggestedName = suggestedName.trim()
-const name = ref(/^[^\s@]+@[^\s@]+$/.test(trimmedSuggestedName)
-  ? trimmedSuggestedName.slice(0, trimmedSuggestedName.indexOf('@'))
-  : suggestedName)
+if (!authStore.displayName && /^[^\s@]+@[^\s@]+$/.test(trimmedSuggestedName)) {
+  suggestedName = trimmedSuggestedName.slice(0, trimmedSuggestedName.indexOf('@'))
+}
+const name = ref(suggestedName)
 const saving = ref(false)
 const saved = ref(false)
 const error = ref('')
