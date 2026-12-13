@@ -1,5 +1,5 @@
 <template lang="pug">
-comments-sheet(v-if="!isDeleted || isAdmin" :class="{'mine': isMine}")
+comments-sheet(v-if="!isDeleted || isAdmin" ref="commentSheet" :class="{'mine': isMine}")
   template(#header)
     div.commentHeader
       user-avatar(v-if="comment.userId" :id="comment.userId" :user-name="comment.name" :is-admin="comment.isAdmin")
@@ -18,7 +18,9 @@ comments-sheet(v-if="!isDeleted || isAdmin" :class="{'mine': isMine}")
         span(v-if="isDeleted && isAdmin")
           v-btn(:icon="mdiRestore" @click="restoreComment" title="Terugzetten" density="comfortable" size="x-small" color="green" variant="outlined")
   div
-    div.bericht(v-if="!editing") {{message.trim()}}
+    template(v-if="!editing")
+      div.bericht(:id="messageId" ref="messageElement" :class="{ collapsed: !expanded, long: isOverflowing }") {{message.trim()}}
+      button.expand-message(v-if="isOverflowing || expanded" type="button" :aria-expanded="expanded" :aria-controls="messageId" @click="toggleExpanded") {{ expanded ? 'Toon minder' : 'Lees meer' }}
     comments-edit-form(v-else :comment-id="comment.id" :message="message" @submitted="commentEdited")
 </template>
 
@@ -27,6 +29,7 @@ import {mdiDelete, mdiPencil, mdiRestore} from "@mdi/js";
 import type { CommentItem } from '~/api/contracts'
 import { apiEndpoints } from '~/api/endpoints'
 import {useAuthStore} from "~/stores/auth";
+import CommentsSheet from './Sheet.vue'
 
 const {$api} = useNuxtApp()
 const emit = defineEmits(['deleted', 'restored'])
@@ -41,6 +44,33 @@ const createdAgo = computed(() => useDateFormat(props.comment.created, {agoMaxDa
 const isDeleted = ref(!!props.comment.deleted)
 const message = ref(props.comment.message)
 const editing = ref(false)
+const expanded = ref(false)
+const isOverflowing = ref(false)
+const messageId = useId()
+const messageElement = useTemplateRef<HTMLElement>('messageElement')
+const commentSheet = useTemplateRef<InstanceType<typeof CommentsSheet>>('commentSheet')
+
+async function toggleExpanded() {
+  expanded.value = !expanded.value
+  if (!expanded.value) {
+    await nextTick()
+    const element = commentSheet.value?.$el
+    if (!expanded.value && element instanceof HTMLElement) {
+      element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }
+}
+
+function updateOverflow() {
+  const element = messageElement.value
+  if (!expanded.value && element) {
+    const lineHeight = parseFloat(getComputedStyle(element).lineHeight)
+    isOverflowing.value = element.scrollHeight > Math.ceil(lineHeight * 8)
+  }
+}
+
+useResizeObserver(messageElement, updateOverflow)
+watch([message, editing, expanded, messageElement], updateOverflow, { flush: 'post' })
 
 const { isAuthenticated, isAdmin, user } = storeToRefs(useAuthStore())
 
@@ -60,6 +90,7 @@ function editComment() {
 function commentEdited(newMessage: string) {
   message.value = newMessage;
   editing.value = false;
+  expanded.value = false;
 }
 async function deleteComment() {
   if (confirm("Wil je dit bericht werkelijk verwijderen?")) {
@@ -108,6 +139,32 @@ async function restoreComment() {
   div.bericht {
     white-space: pre-wrap;
     overflow: auto;
+    overflow-wrap: anywhere;
+  }
+
+  div.bericht.collapsed {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    line-clamp: 8;
+    -webkit-line-clamp: 8;
+    overflow: hidden;
+  }
+
+  div.bericht.collapsed.long {
+    line-clamp: 5;
+    -webkit-line-clamp: 5;
+  }
+
+  .expand-message {
+    color: var(--link-color);
+    cursor: pointer;
+    text-decoration: underline;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--hover-link-color);
+      }
+    }
   }
 
   .deleted {
