@@ -31,8 +31,10 @@ a {
   cursor: pointer;
   text-decoration: none;
   color: var(--link-color);
-  &:hover {
-    color: var(--hover-link-color);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--hover-link-color);
+    }
   }
 
   &.nuxt-link-exact-active {

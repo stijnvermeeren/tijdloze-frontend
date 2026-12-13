@@ -7,6 +7,7 @@
     :item-title="getItemTitle"
     :item-value="(r) => `${r.type}-${r.item.id}`"
     :placeholder="placeholder"
+    :aria-label="placeholder"
     :autofocus="autofocus"
     menu-icon=""
     :menu-props="menuProps"

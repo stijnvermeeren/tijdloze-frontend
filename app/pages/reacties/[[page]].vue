@@ -11,7 +11,7 @@ div
         .message
           | Het plaatsen van reacties is niet mogelijk tijdens de uitzending van de Tijdloze.
       template(v-else)
-        comments-form.form(:expanded="true" @submitted="onSubmitted" @displayNameChanged="onDisplayNameChanged")
+        comments-form.form(:expanded="true" @submitted="onSubmitted")
 
     div(v-if="commentsReady")
       comments-thread(v-for='thread in comments' :key='thread.mainComment.id' :thread-summary='thread' @updated="reload")
@@ -67,10 +67,6 @@ div
   async function reload() {
     await refreshComments()
     await reloadCommentCount()
-  }
-
-  async function onDisplayNameChanged() {
-    await refreshComments()
   }
 
   async function onSubmitted() {
