@@ -33,6 +33,7 @@ The following environment variables can be defined (e.g. in a `.env` file) to co
 - `NUXT_PUBLIC_API_URI_SERVER`
 - `NUXT_PUBLIC_AUTH0_CLIENT_ID`
 - `NUXT_PUBLIC_AUTH0_CLIENT_DOMAIN`
+- `NUXT_PUBLIC_AUTH0_DATABASE_CONNECTION`
 - `NUXT_PUBLIC_AUTH0_AUDIENCE`
 - `NUXT_PUBLIC_AUTH0_CALLBACK_URI`
 - `NUXT_PUBLIC_AUTH0_LOGOUT_URI`
@@ -49,9 +50,12 @@ The URI for the API can be different on the client side (i.e. in the browser of 
 The Tijdloze Website is designed to work with [Auth0](https://auth0.com/) for authentication and authorization. An Auth0 domain `stijnvermeeren-tijdloze-dev.eu.auth0.com` has been set up that can be used for development purposes (though without the ability to create new users beyond the ones listed above under _API and database_). To use your own Auth0 domain, these settings must be adjusted accordingly. 
 - `NUXT_PUBLIC_AUTH0_CLIENT_ID=bDIm5fEwDBV0IBv5tRb48IPwLhFeysSB`
 - `NUXT_PUBLIC_AUTH0_CLIENT_DOMAIN=stijnvermeeren-tijdloze-dev.eu.auth0.com`
+- `NUXT_PUBLIC_AUTH0_DATABASE_CONNECTION=Username-Password-Authentication`
 - `NUXT_PUBLIC_AUTH0_CALLBACK_URI=http://localhost:3000/auth/login`
 - `NUXT_PUBLIC_AUTH0_LOGOUT_URI=http://localhost:3000/`
 - `NUXT_PUBLIC_AUTH0_AUDIENCE=dev.tijdloze.stijnshome.be`
+
+Password reset emails use the configured Auth0 database connection. Add the frontend origin to the Auth0 application's Allowed Origins (CORS) for this feature to work.
 
 An optional [Google Analytics](https://analytics.google.com/analytics/web/#/) ID can be provided to activate web tracking.
 - `NUXT_PUBLIC_GTAG_ID=`

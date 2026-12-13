@@ -23,6 +23,7 @@ export default defineNuxtConfig({
       apiUriServer: process.env.NUXT_PUBLIC_API_URI_SERVER || "http://localhost:9000/",
       auth0ClientId: process.env.NUXT_PUBLIC_AUTH0_CLIENT_ID || "bDIm5fEwDBV0IBv5tRb48IPwLhFeysSB",
       auth0ClientDomain: process.env.NUXT_PUBLIC_AUTH0_CLIENT_DOMAIN || "stijnvermeeren-tijdloze-dev.eu.auth0.com",
+      auth0DatabaseConnection: process.env.NUXT_PUBLIC_AUTH0_DATABASE_CONNECTION || "Username-Password-Authentication",
       auth0Audience: process.env.NUXT_PUBLIC_AUTH0_AUDIENCE || "dev.tijdloze.stijnshome.be",
       auth0CallbackUri: process.env.NUXT_PUBLIC_AUTH0_CALLBACK_URI || "http://localhost:3000/auth/login",
       auth0LogoutUri: process.env.NUXT_PUBLIC_AUTH0_LOGOUT_URI || "http://localhost:3000/"
