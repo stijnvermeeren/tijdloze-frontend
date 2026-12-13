@@ -21,6 +21,7 @@ export default defineNuxtConfig({
       // Allow to use env variables at build-time to override the defaults (e.g. for AWS Amplify)
       apiUriClient: process.env.NUXT_PUBLIC_API_URI_CLIENT || "http://localhost:9000/",
       apiUriServer: process.env.NUXT_PUBLIC_API_URI_SERVER || "http://localhost:9000/",
+      coverBaseUrl: process.env.NUXT_PUBLIC_COVER_BASE_URL || "/data/covers",
       auth0ClientId: process.env.NUXT_PUBLIC_AUTH0_CLIENT_ID || "bDIm5fEwDBV0IBv5tRb48IPwLhFeysSB",
       auth0ClientDomain: process.env.NUXT_PUBLIC_AUTH0_CLIENT_DOMAIN || "stijnvermeeren-tijdloze-dev.eu.auth0.com",
       auth0DatabaseConnection: process.env.NUXT_PUBLIC_AUTH0_DATABASE_CONNECTION || "Username-Password-Authentication",
