@@ -53,7 +53,7 @@ div
       v-col
         admin-youtube-video-input(
           v-model='fullSongData.youtubeVideoId'
-          :query='`${fullSongData.title} ${artist?.name ?? ""}`'
+          :query='`"${artist?.name ?? ""}" "${fullSongData.title}" official music video`'
         )
     v-row(dense)
       v-col

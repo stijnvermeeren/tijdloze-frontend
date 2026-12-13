@@ -1,7 +1,7 @@
 <template lang="pug">
-div.mt-5.mb-7
+div.mt-5.mb-7(v-if="!isNotFound")
   div.title Wikipedia ({{language}})
-  template(v-if="sanitizedContent")
+  template(v-if="wikipediaContent")
     div.details
       div Inhoud van Wikipedia met licentie #[a(href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl") Creative Commons BY-SA 4.0]
       div Laatst geladen: {{lastUpdate}}
@@ -21,7 +21,7 @@ const props = defineProps<{
   url: string
 }>()
 
-const {data: wikipediaContent} = await useApiFetch(
+const {data: wikipediaContent, error} = await useApiFetch(
   apiEndpoints.wikipedia.find(),
   {
     query: {url: props.url},
@@ -29,10 +29,28 @@ const {data: wikipediaContent} = await useApiFetch(
   }
 )
 
+const isNotFound = computed(() => getHttpStatus(error.value) === 404)
+
+watch(isNotFound, (notFound) => {
+  if (notFound) {
+    console.log('Wikipedia content not found (404):', props.url)
+  }
+}, { immediate: true })
+
 const lastUpdate = computed(() => {
   const rawLastUpdate = wikipediaContent.value?.lastUpdate
   return rawLastUpdate ? useDateFormat(rawLastUpdate, {ago: true}) : undefined
 })
+
+function getHttpStatus(error: unknown): number | undefined {
+  if (!error || typeof error !== 'object') {
+    return undefined
+  }
+
+  const fetchError = error as { statusCode?: unknown; response?: { status?: unknown } }
+  const status = fetchError.statusCode ?? fetchError.response?.status
+  return typeof status === 'number' ? status : undefined
+}
 
 const sanitizedContent = computed(() => {
   if (wikipediaContent.value) {
