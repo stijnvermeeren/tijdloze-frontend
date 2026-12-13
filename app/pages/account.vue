@@ -32,7 +32,7 @@ const { isAuthenticated, displayNameWithFallback, isAdmin, user } = storeToRefs(
 const loginMethod = computed(() => {
   const id = user.value?.id ?? ''
   if (id.startsWith('auth0|')) return 'gebruikersnaam en wachtwoord'
-  if (id.startsWith('google-auth2|')) return 'Google'
+  if (id.startsWith('google-oauth2|')) return 'Google'
   if (id.startsWith('facebook|')) return 'Facebook'
   return undefined
 })
