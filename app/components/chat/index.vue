@@ -1,15 +1,9 @@
 <template lang="pug">
 .chat
   .header
-    span(v-if='changeName')
-      v-text-field(v-model='displayNameEdit' label='Kies een gebruikersnaam' @keypress.enter='saveDisplayName()' hide-details)
-      v-btn(@click='saveDisplayName()' :disabled='!displayNameValid || savingDisplayName') Wijzigen
-      v-btn(@click='cancelDisplayName()') Terug
-    span(v-else)
+    span
       span.mr-3
-        | Hallo #[strong {{currentUser.displayName}}]
-        v-btn(:icon="mdiPencil" @click='changeName = true' title="Naam veranderen" density="comfortable" size="x-small" color="blue" variant="plain")
-        | .
+        | Hallo #[strong {{currentUser.displayName}}].
       span
         |
         | Er zijn {{online.length}} aanwezigen in de chat
@@ -55,7 +49,6 @@ import Sockette from 'sockette';
 import type { ChatTicketResponse, ChatUser } from '~/api/contracts'
 import { apiEndpoints } from '~/api/endpoints'
 import {useAuthStore} from "~/stores/auth";
-import { mdiPencil } from '@mdi/js';
 import { sortBy } from 'ramda';
 
 type ChatSystemMessage = {
@@ -86,9 +79,6 @@ const closing = ref(false)
 const postDelay = ref(0)
 const message = ref('')
 const showAllOnline = ref(false)
-const changeName = ref(false)
-const displayNameEdit = ref(useAuthStore().user?.displayName ?? '')
-const savingDisplayName = ref(false)
 const initialTicketBackoff = 5000  // milliseconds
 const ticketBackoff = ref(initialTicketBackoff)
 const ws = ref<Sockette | undefined>(undefined)
@@ -113,33 +103,9 @@ const onlineSorted = computed(() => {
 const currentUser = computed(() => {
   return useAuthStore().user as ChatUser;
 })
-const displayNameValid = computed(() => {
-  return displayNameEdit.value.trim().length > 0;
-})
-
-watch(() => currentUser.value.displayName, () => {
-  displayNameEdit.value = currentUser.value.displayName;
-})
 watch(showAllOnline, () => {
   autoScroll();
 })
-
-async function saveDisplayName() {
-  savingDisplayName.value = true;
-  const data = {
-    displayName: displayNameEdit.value.trim()
-  };
-  useAuthStore().user = await $api(apiEndpoints.user.displayName(), data);
-  // TODO replace this
-  // await this.loadOnlineOnce();
-  savingDisplayName.value = false;
-  changeName.value = false;
-}
-
-function cancelDisplayName() {
-  changeName.value = false;
-  displayNameEdit.value = currentUser.value.displayName;
-}
 
 function displayName(userId: string, fallback: string) {
   const savedName = displayNames.value[userId];

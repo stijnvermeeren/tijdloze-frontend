@@ -12,16 +12,23 @@
         h1 tijdloze
           span.domain .rocks
         div.subtitle Tijdloze muziek-klassiekers + data-analyse
-      search-box.header-search.desktop-search(@selectSearchResult="selectSearchResult($event)")
-      v-btn.mobile-search-button.mobile-header-button(
-        id="mobile-search-toggle"
-        variant="text"
-        :icon="mobileSearchOpen ? mdiClose : mdiMagnify"
-        :aria-label="mobileSearchOpen ? 'Zoeken sluiten' : 'Zoeken'"
-        :aria-expanded="mobileSearchOpen"
-        aria-controls="mobile-search-panel"
-        @click.stop="mobileSearchOpen = !mobileSearchOpen"
-      )
+      .header-actions
+        search-box.header-search.desktop-search(@selectSearchResult="selectSearchResult($event)")
+        v-btn.mobile-search-button.mobile-header-button(
+          id="mobile-search-toggle"
+          variant="text"
+          :icon="mobileSearchOpen ? mdiClose : mdiMagnify"
+          :aria-label="mobileSearchOpen ? 'Zoeken sluiten' : 'Zoeken'"
+          :aria-expanded="mobileSearchOpen"
+          aria-controls="mobile-search-panel"
+          @click.stop="mobileSearchOpen = !mobileSearchOpen"
+        )
+        v-btn.user-button(to="/account" variant="text" aria-label="Mijn account" @click="menuOpen = false")
+          v-icon.user-button-mobile(:icon="user ? mdiAccount : mdiAccountOutline")
+          user-avatar.user-button-desktop(v-if="user" :id="user.id" :user-name="displayNameWithFallback || ''" :is-admin="isAdmin" truncate)
+          span.user-button-desktop.user-button-guest(v-else)
+            v-icon(:icon="mdiAccountOutline")
+            span.user-button-name Aanmelden
   .mobile-search-panel(
     v-if="mobileSearchOpen"
     id="mobile-search-panel"
@@ -46,7 +53,7 @@
 </template>
 
 <script setup lang="ts">
-import { mdiClose, mdiMagnify } from '@mdi/js'
+import { mdiAccount, mdiAccountOutline, mdiClose, mdiMagnify } from '@mdi/js'
 import { useAuth0 } from '@auth0/auth0-vue'
 import { useRepo } from 'pinia-orm'
 import { apiEndpoints } from '~/api/endpoints'
@@ -57,6 +64,7 @@ import { reloadCoreData } from '~/utils/loadCoreData'
 const menuContainer = useTemplateRef('menuContainer')
 const menuOpen = ref(false)
 const mobileSearchOpen = ref(false)
+const { displayNameWithFallback, user, isAdmin } = storeToRefs(useAuthStore())
 const isMobileViewport = useMediaQuery('(max-width: 1199px)')
 watch(isMobileViewport, (isMobile) => {
   if (!isMobile) mobileSearchOpen.value = false
@@ -256,9 +264,30 @@ onMounted(async () => {
 
       #header .burger-button {
         display: inline-flex;
+        margin-right: 8px;
+      }
+
+      #header .header-actions {
+        gap: 4px;
       }
 
       #header .mobile-search-button {
+        display: inline-flex;
+      }
+
+      #header .user-button {
+        width: 48px;
+        min-width: 48px;
+        height: 48px;
+        padding: 0;
+        border-radius: 50%;
+      }
+
+      #header .user-button-desktop {
+        display: none !important;
+      }
+
+      #header .user-button-mobile {
         display: inline-flex;
       }
     }
@@ -303,6 +332,43 @@ onMounted(async () => {
       .v-field {
         background-color: var(--menu-background-color);
       }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .user-button {
+      flex: 0 1 auto;
+      min-width: 48px;
+      max-width: 220px;
+    }
+
+    .user-button .v-btn__content {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .user-button-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    .user-button-mobile {
+      display: none;
+    }
+
+    .user-button-guest {
+      display: flex;
+      align-items: center;
+      min-width: 0;
     }
 
     .mobile-search-button {

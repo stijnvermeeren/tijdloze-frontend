@@ -1,5 +1,6 @@
 export interface AuthUser {
   id: string
+  created: string
   isAdmin: boolean
   isBlocked: boolean
   displayName?: string

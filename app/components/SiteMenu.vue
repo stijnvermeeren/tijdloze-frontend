@@ -58,8 +58,6 @@ div
           v-list-item(to="/admin/users") Gebruikers
           v-list-item(to="/admin/settings") Instellingen
 
-    login
-
     div.kofi
       v-btn(rounded href='https://ko-fi.com/tijdloze_rocks' size="small" color="brown" variant="tonal")
         img(src="https://storage.ko-fi.com/cdn/cup-border.png" alt="Ko-fi donations" class="kofiimg")

@@ -7,6 +7,8 @@
 </template>
 
 <script setup lang="ts">
+import { defineLink } from 'unhead'
+
 useHead({
     titleTemplate: title => {
         if (!title || title === 'tijdloze.rocks') {
@@ -27,10 +29,10 @@ useHead({
         { name: 'robots', content: 'all' }
     ],
     link: [
-        {
+        defineLink({
             rel: 'start',
             href: 'https://tijdloze.rocks/'
-        },
+        }),
         {
             rel: 'icon',
             href: '/images/favicon.png',

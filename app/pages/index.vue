@@ -34,7 +34,7 @@ div
         v-btn Ga naar de chatbox!
 
   ui-card(v-if="commentsOn" title="Reageer en discussieer")
-    comments-form.commentForm(@submitted="refreshComments" @displayNameChanged="refreshComments")
+    comments-form.commentForm(@submitted="refreshComments")
     comments-thread(v-for='thread in comments' :key='thread.mainComment.id' :thread-summary='thread' @updated="refreshComments")
     .link
       nuxt-link(to='/reacties')
