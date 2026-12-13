@@ -9,6 +9,9 @@ const aliases = allAliases;
 export default defineNuxtPlugin((nuxtApp) => {
 
     const vuetify = createVuetify({
+        theme: {
+            defaultTheme: 'light'
+        },
         icons: {
             defaultSet: 'mdi',
             aliases,
