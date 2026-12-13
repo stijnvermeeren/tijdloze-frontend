@@ -15,9 +15,43 @@ import {mdiSearchWeb} from "@mdi/js";
 
 const youtubeVideoId = defineModel<string>()
 
+watch(youtubeVideoId, (value) => {
+  if (!value) {
+    return
+  }
+
+  const videoId = extractYoutubeVideoId(value)
+  if (videoId) {
+    youtubeVideoId.value = videoId
+  }
+})
+
 const props = defineProps<{
   query: string
 }>()
+
+function extractYoutubeVideoId(value: string): string | undefined {
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    return undefined
+  }
+
+  const hostname = url.hostname.toLowerCase().replace(/^www\./, '')
+  if (hostname === 'youtu.be') {
+    const videoId = url.pathname.split('/')[1]
+    return /^[\w-]{11}$/.test(videoId) ? videoId : undefined
+  }
+
+  if (!['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(hostname)) {
+    return undefined
+  }
+
+  const videoId = url.searchParams.get('v')
+    ?? url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/]+)/)?.[1]
+  return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : undefined
+}
 
 const searchUrl = computed(() => {
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(props.query)}`
