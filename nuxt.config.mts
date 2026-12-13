@@ -53,6 +53,19 @@ export default defineNuxtConfig({
     /* Treeshaking: https://next.vuetifyjs.com/en/features/treeshaking/ */
     async (_options, nuxt) => {
       nuxt.hooks.hook('vite:extendConfig', config => {
+        const legacyCssSourcemap = config.css?.devSourcemap
+        if (legacyCssSourcemap !== undefined) {
+          const sourcemap = config.dev?.sourcemap
+          config.dev = {
+            ...config.dev,
+            sourcemap: typeof sourcemap === 'object'
+              ? { ...sourcemap, css: sourcemap.css ?? legacyCssSourcemap }
+              : sourcemap ?? { css: legacyCssSourcemap },
+          }
+          if (config.css) {
+            delete config.css.devSourcemap
+          }
+        }
         (config.plugins as PluginOption[]).push(vuetify({}))
       })
     }
@@ -64,6 +77,15 @@ export default defineNuxtConfig({
     enabled: true,
   },
   vite: {
+    build: {
+      // The largest client chunk is about 225 kB gzipped.
+      chunkSizeWarningLimit: 750,
+      rolldownOptions: {
+        checks: {
+          bundlerTimings: false,
+        },
+      },
+    },
     optimizeDeps: {
       include: [
         'sanitize-html', // CJS

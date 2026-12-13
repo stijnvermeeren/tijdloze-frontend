@@ -27,7 +27,7 @@ img {
   margin: 0;
 }
 
-a {
+a:not(.v-btn) {
   cursor: pointer;
   text-decoration: none;
   color: var(--link-color);
@@ -44,6 +44,11 @@ a {
       color: black;
     }
   }
+}
+
+.v-sheet,
+.v-card {
+  border: none;
 }
 
 h2 {

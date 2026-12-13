@@ -156,8 +156,15 @@ async function restoreComment() {
   }
 
   .expand-message {
+    appearance: none;
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
     color: var(--link-color);
     cursor: pointer;
+    text-align: left;
     text-decoration: underline;
 
     @media (hover: hover) and (pointer: fine) {

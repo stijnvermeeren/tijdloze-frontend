@@ -1,5 +1,5 @@
 <template lang="pug">
-v-sheet.comment(:elevation="1" rounded outlined)
+v-sheet.comment(:elevation="0" rounded)
   div.commentHeader
     slot(name="header")
   div
@@ -15,6 +15,7 @@ v-sheet.comment(:elevation="1" rounded outlined)
   .comment {
     padding: 0.5em 2em;
     margin-bottom: 2px;
+    box-shadow: var(--surface-shadow);
     &.mine {
       .commentHeader :deep(span.name) {
         font-style: italic;
