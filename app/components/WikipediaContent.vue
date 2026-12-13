@@ -4,7 +4,7 @@ div.mt-5.mb-7(v-if="!isNotFound")
   template(v-if="wikipediaContent")
     div.details
       div Inhoud van Wikipedia met licentie #[a(href="https://creativecommons.org/licenses/by-sa/4.0/deed.nl") Creative Commons BY-SA 4.0]
-      div Laatst geladen: {{lastUpdate}}
+      div Laatst geladen: #[NuxtTime(v-if="wikipediaContent.lastUpdate" :datetime="wikipediaContent.lastUpdate" locale="nl" relative)]
     div.px-5.mt-2.wikipediaContent(v-html="sanitizedContent")
   div(v-else)
     v-progress-circular(indeterminate size="small")
@@ -36,11 +36,6 @@ watch(isNotFound, (notFound) => {
     console.log('Wikipedia content not found (404):', props.url)
   }
 }, { immediate: true })
-
-const lastUpdate = computed(() => {
-  const rawLastUpdate = wikipediaContent.value?.lastUpdate
-  return rawLastUpdate ? useDateFormat(rawLastUpdate, {ago: true}) : undefined
-})
 
 function getHttpStatus(error: unknown): number | undefined {
   if (!error || typeof error !== 'object') {
