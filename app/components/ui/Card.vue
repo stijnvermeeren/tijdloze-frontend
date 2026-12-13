@@ -2,7 +2,7 @@
 div
   span(ref='top')
   div.container(:class="{open: isOpen, closed: !isOpen}")
-    v-card.overflow-visible.my-5
+    v-card.overflow-visible.my-5(:elevation="0")
       v-card-item
         div.cardTitle
           div
@@ -54,6 +54,7 @@ function toggle() {
 <style scoped>
 .v-card {
   z-index: auto; /* avoiding a new "stacking context" for the v-card, so that search results can overflow correctly */
+  box-shadow: var(--surface-shadow);
 }
 
 .cardTitle {

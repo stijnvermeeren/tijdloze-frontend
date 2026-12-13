@@ -64,6 +64,15 @@ export default defineNuxtConfig({
     enabled: true,
   },
   vite: {
+    build: {
+      // The largest client chunk is about 225 kB gzipped.
+      chunkSizeWarningLimit: 750,
+      rolldownOptions: {
+        checks: {
+          bundlerTimings: false,
+        },
+      },
+    },
     optimizeDeps: {
       include: [
         'sanitize-html', // CJS

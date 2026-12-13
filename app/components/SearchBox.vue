@@ -27,7 +27,7 @@
   )
     template(#prepend-inner)
       v-icon(:icon="mdiMagnify")
-    template(#item="{ item, props: itemProps }")
+    template(#item="{ internalItem: item, props: itemProps }")
       v-list-item(v-bind="itemProps" title="" class="pa-0")
         song-with-cover(v-if="item.raw.type === 'song'" :song="item.raw.item" plain-artist plain-title)
         album-with-cover(v-if="item.raw.type === 'album'" :album="item.raw.item" plain-artist plain-title)
