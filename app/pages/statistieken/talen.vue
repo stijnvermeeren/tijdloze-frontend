@@ -1,10 +1,7 @@
 <template lang="pug">
 Title Talen
 div
-  .page-heading
-    h2 Tijdloze talen
-    nuxt-link(to="/website/methodologie/talen")
-      v-btn(rounded variant="tonal" size="small" :prepend-icon="mdiInformationOutline") Methodologie
+  statistics-page-heading(title="Tijdloze talen" methodology-link="/website/methodologie/talen")
   .toelichting
     p
       | In welke taal wordt gezongen in de nummers van de Tijdloze top 100? Hoeveel noteringen heeft elke taal per jaar?
@@ -17,7 +14,6 @@ div
 
 <script setup lang="ts">
 import languages from '~/utils/language'
-import { mdiInformationOutline } from '@mdi/js'
 import type { SongYearEntry } from '~/types/statistieken/songYearEntry'
 
 const {songs} = storeToRefs(useRootStore())
@@ -69,13 +65,3 @@ const counts = computed(() => {
   });
 })
 </script>
-
-<style scoped>
-.page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-</style>

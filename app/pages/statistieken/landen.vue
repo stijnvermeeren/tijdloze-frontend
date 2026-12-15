@@ -1,10 +1,7 @@
 <template lang="pug">
 Title Landen
 div
-  .page-heading
-    h2 Tijdloze landen
-    nuxt-link(to="/website/methodologie/landen")
-      v-btn(rounded variant="tonal" size="small" :prepend-icon="mdiInformationOutline") Methodologie
+  statistics-page-heading(title="Tijdloze landen" methodology-link="/website/methodologie/landen")
   .toelichting
     p
       | Wat is het land van herkomst van de artiesten in de Tijdloze top 100? Hoeveel noteringen heeft elk land per jaar?
@@ -79,13 +76,3 @@ const counts = computed(() => {
   });
 })
 </script>
-
-<style scoped>
-.page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-</style>

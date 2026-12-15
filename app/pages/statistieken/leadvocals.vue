@@ -1,10 +1,7 @@
 <template lang="pug">
 Title Lead Vocals
 div
-  .page-heading
-    h2 Lead vocals
-    nuxt-link(to="/website/methodologie/leadvocals")
-      v-btn(rounded variant="tonal" size="small" :prepend-icon="mdiInformationOutline") Methodologie
+  statistics-page-heading(title="Lead vocals" methodology-link="/website/methodologie/leadvocals")
   .toelichting
     p
       make-links(text="Hoeveel mannen en vrouwen zingen de lead vocals in de nummers van de Tijdloze top 100? En hoeveel nummers zijn instrumentaal of duetten?")
@@ -15,7 +12,6 @@ div
 
 <script setup lang="ts">
 import vocalsGenders from '~/utils/leadVocals'
-import { mdiInformationOutline } from '@mdi/js'
 import type { SongYearEntry } from '~/types/statistieken/songYearEntry'
 
 const {songs} = storeToRefs(useRootStore())
@@ -66,13 +62,3 @@ const counts = computed(() => {
   });
 })
 </script>
-
-<style scoped>
-.page-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-</style>

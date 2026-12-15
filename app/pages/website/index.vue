@@ -16,14 +16,14 @@ div
     ul
       li #[a(href='http://stubru.be' title='Website Studio Brussel') Studio Brussel] - voor het uitzenden van de Tijdloze, zonder wie er geen Tijdloze Website zou zijn, en voor de hulp bij het vervolledigen van de statistieken.
       li De site gebruikt gegevens uit de volgende databases en websites:
-      ul
-        li #[a(href='https://www.musicbrainz.org') Musicbrainz]
-        li #[a(href='https://coverartarchive.org') Cover Art Archive] (albumhoezen)
-        li #[a(href='https://www.wikidata.org') Wikidata]
-        li #[a(href='https://www.wikipedia.org') Wikipedia] (info over nummers, albums en artiesten)
-        li #[a(href='https://www.spotify.com') Spotify]
-        li #[a(href='https://www.youtube.com') Youtube] (muziekvideo's)
-        li #[a(href='https://flagpedia.net') Flagpedia] (vlag-icoontjes)
+        ul
+          li #[a(href='https://www.musicbrainz.org') Musicbrainz]
+          li #[a(href='https://coverartarchive.org') Cover Art Archive] (albumhoezen)
+          li #[a(href='https://www.wikidata.org') Wikidata]
+          li #[a(href='https://www.wikipedia.org') Wikipedia] (info over nummers, albums en artiesten)
+          li #[a(href='https://www.spotify.com') Spotify]
+          li #[a(href='https://www.youtube.com') Youtube] (muziekvideo's)
+          li #[a(href='https://flagpedia.net') Flagpedia] (vlag-icoontjes)
       li De website wordt gehost door #[a(href='https://www.transip.nl/') TransIP].
       li Alle bezoekers die ooit feedback hebben gegeven of suggesties hebben gedaan voor deze website.
 
