@@ -2,7 +2,8 @@
 Title Open source
 div
   h2 Open source
-  p Tijdloze.rocks is volledig open source. Hulp bij het verbeteren van de layout en de functionaliteiten is steeds welkom. Wie geïnteresseerd is om mee te helpen, mag ons steeds #[nuxt-link(to='/website/contact') contacteren] of meteen op Github aan de slag gaan.
+  p Tijdloze.rocks is volledig open source. Iedereen mag de broncode bekijken en hergebruiken.
+  p Hulp bij het verbeteren van de layout en de functionaliteiten is steeds welkom. Wie geïnteresseerd is om mee te helpen, mag me steeds #[nuxt-link(to='/website/contact') contacteren] of meteen op GitHub aan de slag gaan.
 
   ui-card(title="Frontend")
     template(#buttons)

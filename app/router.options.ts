@@ -8,6 +8,16 @@ export default <RouterConfig>{
         savedPosition: Parameters<RouterScrollBehavior>[2],
     ) {
         const nuxtApp = useNuxtApp()
+        if (to.path.replace(/\/$/, '') === from.path.replace(/\/$/, '')) {
+            if (from.hash && !to.hash) {
+                return savedPosition ?? { left: 0, top: 0 }
+            }
+            if (to.hash) {
+                return { el: to.hash, behavior: 'smooth' }
+            }
+            return false
+        }
+
         const fromNoScrollDepth = from.meta.noScrollDepth
         const toNoScrollDepth = to.meta.noScrollDepth
 
@@ -32,10 +42,15 @@ export default <RouterConfig>{
         return new Promise(async (resolve) => {
             nuxtApp.hooks.hookOnce('page:finish', async () => {
                 await nextTick()
-                resolve({
-                    top: 0,
-                    behavior: 'smooth'
-                })
+                resolve(to.hash
+                    ? {
+                        el: to.hash,
+                        behavior: 'smooth'
+                    }
+                    : {
+                        top: 0,
+                        behavior: 'smooth'
+                    })
             })
         })
     }
