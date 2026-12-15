@@ -9,8 +9,11 @@ export default <RouterConfig>{
     ) {
         const nuxtApp = useNuxtApp()
         if (to.path.replace(/\/$/, '') === from.path.replace(/\/$/, '')) {
+            if (savedPosition) {
+                return savedPosition
+            }
             if (from.hash && !to.hash) {
-                return savedPosition ?? { left: 0, top: 0 }
+                return { left: 0, top: 0 }
             }
             if (to.hash) {
                 return { el: to.hash, behavior: 'smooth' }
