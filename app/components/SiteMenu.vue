@@ -151,7 +151,7 @@ const hasSpaceOnLastYearRow = computed(() => (recentYears.value.length + olderYe
 const olderYearsExpanded = ref(false)
 
 watch([() => useRoute().path, sortedYears], ([path]) => {
-  olderYearsExpanded.value = sortedYears.value.some(year => path === `/lijst/${year.yyyy}`)
+  olderYearsExpanded.value = sortedYears.value.some(year => path === `/lijst/${year.yyyy}` || path.startsWith(`/lijst/${year.yyyy}/`))
 }, { immediate: true })
 
 function groupMap(path: string) {
