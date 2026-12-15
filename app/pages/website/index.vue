@@ -10,14 +10,22 @@ div
     template(#buttons)
       nuxt-link(to="/website/contact")
         v-btn(rounded variant="tonal" size="small") Contact
-    p Tijdloze.rocks wordt beheerd door #[strong Stijn Vermeeren]. U kunt hem een berichtje sturen via het #[nuxt-link(to='/website/contact') contactformulier]. Suggesties of verbeteringen voor de website worden ten zeerste geapprecieerd. U kan ook eens een kijkje nemen op de #[a(href='http://www.stijnvermeeren.be' title='Persoonlijke website Stijn Vermeeren') persoonlijke website] van webmaster Stijn.
+    p Tijdloze.rocks wordt beheerd door #[strong Stijn Vermeeren] (#[a(href='http://www.stijnvermeeren.be' title='Persoonlijke website Stijn Vermeeren') persoonlijke website]). Je kunt hem een berichtje sturen via het #[nuxt-link(to='/website/contact') contactformulier]. Suggesties of verbeteringen voor de website worden ten zeerste geapprecieerd.
     p Sinds 2014 krijgt Stijn hulp van #[strong Wouter #[em "Link"] Verbeke] bij het onderhouden en updaten van de website tijdens de uitzending van de Tijdloze, en sinds 2021 ook van #[strong Dries Wellekens].
     p Speciale dank aan...
     ul
       li #[a(href='http://stubru.be' title='Website Studio Brussel') Studio Brussel] - voor het uitzenden van de Tijdloze, zonder wie er geen Tijdloze Website zou zijn, en voor de hulp bij het vervolledigen van de statistieken.
-      li De vlag-icoontjes komen van #[a(href='https://flagpedia.net') Flagpedia].
+      li De site gebruikt gegevens uit de volgende databases en websites:
+      ul
+        li #[a(href='https://www.musicbrainz.org') Musicbrainz]
+        li #[a(href='https://coverartarchive.org') Cover Art Archive] (albumhoezen)
+        li #[a(href='https://www.wikidata.org') Wikidata]
+        li #[a(href='https://www.wikipedia.org') Wikipedia] (info over nummers, albums en artiesten)
+        li #[a(href='https://www.spotify.com') Spotify]
+        li #[a(href='https://www.youtube.com') Youtube] (muziekvideo's)
+        li #[a(href='https://flagpedia.net') Flagpedia] (vlag-icoontjes)
       li De website wordt gehost door #[a(href='https://www.transip.nl/') TransIP].
-      li Iedereen die mij tips gemaild heeft of mij op foutjes gewezen heeft - voor het verbeteren van de kwaliteit van deze website.
+      li Alle bezoekers die ooit feedback hebben gegeven of suggesties hebben gedaan voor deze website.
 
   section#geschiedenis
     ui-card(title="Geschiedenis")

@@ -35,7 +35,11 @@ export default defineNuxtConfig({
   */
   app: {
     head: {
-      title: 'tijdloze.rocks'
+      title: 'tijdloze.rocks',
+      style: [{
+        children: '@layer vuetify-core, vuetify-components, vuetify-overrides, vuetify-utilities, vuetify-final;',
+        tagPriority: 'critical'
+      }]
     }
   },
   build: {
