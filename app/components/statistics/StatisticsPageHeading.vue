@@ -1,8 +1,7 @@
 <template lang="pug">
 .page-heading
   h2 {{ title }}
-  nuxt-link(:to='methodologyLink')
-    v-btn(rounded variant="tonal" size="small" :prepend-icon="mdiInformationOutline") Methodologie
+  v-btn(rounded variant="tonal" size="small" :to='methodologyLink' :prepend-icon="mdiInformationOutline") Methodologie
 </template>
 
 <script setup lang="ts">

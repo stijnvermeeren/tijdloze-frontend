@@ -425,6 +425,16 @@ const analyseData: AnalyseEntry[] = [
       `Het is geen goed jaar voor [*Foo Fighters]: bijna al hun noteringen uit de countdown dalen, [The Pretender] daalt 18 plaatsen en [My Hero] verliest 26 plaatsen. Ook [*The Beatles] kennen geen goede editie: ook hun nummers dalen bijna allemaal, [A Day In The Life] staat nog maar net in de top 100.`,
       `Voor [*Nick Cave] is het dan weer een goed jaar: zijn nummers uit de countdown stijgen bijna allemaal, [Jubilee Street] en [O Children] komen nieuw binnen en [The Ship Song] en [Into My Arms] stijgen sterk. Ook voor [*Oasis] is dit een goede editie: [Wonderwall] komt opnieuw binnen, en [Champagne Supernova] en [Don't Look Back in Anger] stijgen, hun andere nummers stijgen ook bijna allemaal.`
     ]
+  },
+  {
+    yyyy: 2025,
+    analyse: [
+      `[*Black] van [Pearl Jam] blijft op 1. [The Chain] stijgt van 3 naar 2 en [Bohemian Rhapsody] van 6 naar 3. [Wish You Were Here] blijft op 4 en [A Forest] stijgt van 7 naar 5. [Mia] zakt van 2 naar 8; [Mr. Brightside] en [*Sultans of Swing] komen opnieuw in de top tien. Sultans of Swing, een nummer dat al elk jaar in de top 100 stond, bereikt met positie 6 zelfs de hoogste plek ooit. [Cold Little Heart] valt uit de top 10 en [Smells Like Teen Spirit] staat er (voor het eerst sinds [1993]) niet meer in.`,
+      `[*Oasis] kent een sterk jaar: bijna al hun nummers stijgen en dankzij nieuwkomer [Live Forever] heeft de groep voor het eerst vier nummers in de top 100. Ook [*Radiohead] doet het goed, mogelijk dankzij hun terugkeer op tournee: [Creep] stijgt naar 31 en [Street Spirit (Fade Out)] keert na zeven jaar terug in de top 100. De band is de enige met acht nummers in de top 200.`,
+      `[Paranoid] van [*Black Sabbath] komt na het overlijden van [Ozzy Osbourne] opnieuw binnen op 40. De hoogste echte nieuwkomer is [*Iris] van [Goo Goo Dolls] op 56. Ook [Sam Fender] is een nieuwe artiest in de top 100 dankzij [Seventeen Going Under] op 88.`,
+      `[*Love Will Tear Us Apart] van [Joy Division] is de sterkste daler: het nummer staat al sinds het begin in de Tijdloze, maar zakt 50 plaatsen, van 44 naar 94.`,
+      `Dertien nummers verdwijnen uit de Tijdloze 100. [*Jubilee Street] van [Nick Cave] is de hoogste exit, nadat het vorig jaar nog op 58 stond. [The End] van [The Doors] valt voor het eerst weg; [Temple of Love] van [The Sisters of Mercy] miste alleen de eerste editie in [1987]. [All Along the Watchtower] en [Rebellion (Lies)] stonden elk achttien jaar onafgebroken in de lijst.`
+    ]
   }
 ]
 
