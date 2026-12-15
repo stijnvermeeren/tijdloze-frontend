@@ -6,7 +6,8 @@ div
     div
       v-menu.downloadMenu
         template(v-slot:activator="{ props }")
-          v-btn(v-bind="props" :icon="mdiDownload" rounded size="x-small")
+          v-btn(v-bind="props" icon rounded size="x-small")
+            v-icon(:icon="mdiDownload" size="x-small")
         v-list(density="compact" :lines="false")
           v-list-item(link @click="download")
             v-list-item-title Download deze lijst ({{year.yyyy}}.tsv)
