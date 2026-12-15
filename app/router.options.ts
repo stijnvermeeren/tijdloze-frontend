@@ -32,10 +32,15 @@ export default <RouterConfig>{
         return new Promise(async (resolve) => {
             nuxtApp.hooks.hookOnce('page:finish', async () => {
                 await nextTick()
-                resolve({
-                    top: 0,
-                    behavior: 'smooth'
-                })
+                resolve(to.hash
+                    ? {
+                        el: to.hash,
+                        behavior: 'smooth'
+                    }
+                    : {
+                        top: 0,
+                        behavior: 'smooth'
+                    })
             })
         })
     }

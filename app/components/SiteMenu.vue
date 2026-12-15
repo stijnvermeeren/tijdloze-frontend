@@ -170,8 +170,8 @@ function close(_e?: Event) {
   emit('close');
 }
 function menuClick(event: MouseEvent) {
-  const target = event.composedPath()[0] as HTMLElement | undefined
-  if (target?.tagName?.toLowerCase() === 'a' || target?.parentElement?.tagName?.toLowerCase() === 'a') {
+  const target = event.target
+  if (target instanceof Element && target.closest('a')) {
     close();
   }
 }
