@@ -1,7 +1,7 @@
 <template lang="pug">
 div
   span.position(v-if='position') {{position}}
-  span(v-else-if="probablyInList") ?
+  span.position-uncertain(v-else-if="probablyInList") ?
   span(v-else) -
 </template>
 
