@@ -31,7 +31,7 @@ div
   p
     v-btn(
       :loading="starting.includes('YouTube: song videos')"
-      @click="startCrawl(apiEndpoints.youtube.crawlSongVideos(), 'YouTube: song videos')"
+      @click="confirmAndStartYouTubeCrawl"
     ) Songs
   h3 Load details from Musicbrainz
   p Obtain identifiers such as Wikidata Id by calling the Musicbrainz API with an existing Musicbrainz Id.
@@ -86,6 +86,12 @@ const starting = ref<string[]>([])
 const startMessage = ref('')
 const startMessageType = ref<'error' | 'success'>('success')
 const trackedCrawlId = ref('')
+
+function confirmAndStartYouTubeCrawl() {
+  if (confirm('Deze crawl zal ongeveer $5 tot $10 credits van Scrapewise opgebruiken. Ben je er zeker van?')) {
+    startCrawl(apiEndpoints.youtube.crawlSongVideos(), 'YouTube: song videos')
+  }
+}
 
 async function startCrawl(
   endpoint: ApiEndpoint<ManagedCrawlStartResponse, undefined, 'GET'>,
