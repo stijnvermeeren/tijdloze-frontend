@@ -119,4 +119,8 @@ definePageMeta({
     font-size: 1.5rem;
   }
 
+  .current-position :deep(.position-uncertain) {
+    color: #777;
+  }
+
 </style>

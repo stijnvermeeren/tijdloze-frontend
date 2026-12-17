@@ -110,6 +110,8 @@ const fillAvailableHeightLocationStrategy: LocationStrategyFunction = (data, _pr
 const autocomplete = useTemplateRef<InstanceType<typeof VAutocomplete>>('autocomplete')
 const searchBoxContainer = useTemplateRef('searchBoxContainer')
 const { width: searchBoxWidth } = useElementSize(searchBoxContainer)
+const { bottom: searchBoxBottom } = useElementBounding(searchBoxContainer)
+const { height: viewportHeight } = useWindowSize()
 
 const selectedResult = ref<SearchResult | null>(null)
 const searchActive = ref(false)
@@ -118,7 +120,10 @@ const inputFocused = ref(false)
 const menuProps = computed(() => {
   return {
     locationStrategy: props.fillAvailableHeight ? fillAvailableHeightLocationStrategy : 'connected',
-    maxHeight: props.fillAvailableHeight ? 'none' : 450,
+    maxHeight: props.fillAvailableHeight
+      ? 'none'
+      : Math.max(0, Math.min(450, viewportHeight.value - searchBoxBottom.value - 12)),
+    noFlip: true,
     width: searchBoxWidth.value || undefined,
     attach: props.menuAttach,
     transition: false,
