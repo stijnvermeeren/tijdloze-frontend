@@ -39,7 +39,7 @@ a:not(.v-btn) {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  a:not(.v-btn):not(.nuxt-link-exact-active):hover {
+  a:not(.v-btn):not(.router-link-active):hover {
     color: var(--hover-link-color);
   }
 }
