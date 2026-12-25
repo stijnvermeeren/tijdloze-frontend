@@ -6,7 +6,7 @@ transition-group.list(name="list" tag="div")
         .previousValue
           position-main(:position="previousYear ? item.song.position(previousYear, true) : undefined")
         position-annotation.changeSpacer(v-if="previousYear && item.song.position(year, true)" aria-hidden="true")
-          position-change(:position="item.song.position(year, true)" :previous-position="item.song.position(previousYear, true)")
+          position-change(:position="item.song.position(year, true)" :previous-position="item.song.position(previousYear, true)" :has-extended-list-history="item.song.hasExtendedListHistoryBefore(year)")
       div.selectedPosition(:title="`Positie in ${year.yyyy}`")
         position-with-change(:song="item.song" :year="year")
     song-with-cover.song(:song="item.song" :artist="artist" album-subtitle :hide-cover="hideCover" :hide-subtitle="hideSubtitle")

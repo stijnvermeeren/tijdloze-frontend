@@ -2,7 +2,7 @@
   div
     position-main(:position="position" :probably-in-list="song.probablyInList(year, true)")
     position-annotation(v-if='position && previousYear')
-      position-change(:position="position" :previous-position="previousPosition")
+      position-change(:position="position" :previous-position="previousPosition" :has-extended-list-history="song.hasExtendedListHistoryBefore(year)")
 </template>
 
 <script setup lang="ts">

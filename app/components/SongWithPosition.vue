@@ -26,12 +26,13 @@ defineProps<{
     align-items: center;
 
     .position {
-      width: 80px;
+      flex: 0 0 56px;
       font-size: 0.875rem;
       text-align: center;
     }
 
     .song {
+      min-width: 0;
       font-size: 0.9375rem;
     }
   }

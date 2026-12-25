@@ -114,6 +114,12 @@ export default class Song extends Model {
     return years.filter(year => this.position(year)).length
   }
 
+  hasExtendedListHistoryBefore(year: Year): boolean {
+    return useYearStore().years.some(candidate =>
+      candidate.yyyy < year.yyyy && !!this.position(candidate, true)
+    )
+  }
+
   isReEntry(year: Year): boolean {
     const previousYear = useYearStore().context.forYear(year).previous?.year
     const firstYearInList = useYearStore().years.find(candidate => this.position(candidate))
