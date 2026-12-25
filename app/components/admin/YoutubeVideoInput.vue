@@ -12,6 +12,7 @@ div.d-flex.align-center.flex-wrap
 
 <script setup lang="ts">
 import {mdiSearchWeb} from "@mdi/js";
+import {extractUrlValue} from "~/utils/extractUrlValue";
 
 const youtubeVideoId = defineModel<string>()
 
@@ -31,26 +32,19 @@ const props = defineProps<{
 }>()
 
 function extractYoutubeVideoId(value: string): string | undefined {
-  let url: URL
-  try {
-    url = new URL(value)
-  } catch {
-    return undefined
-  }
+  return extractUrlValue(value, hostname => {
+    return hostname === 'youtu.be'
+      || ['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(hostname)
+  }, (url, hostname) => {
+    if (hostname === 'youtu.be') {
+      const videoId = url.pathname.split('/')[1]
+      return /^[\w-]{11}$/.test(videoId) ? videoId : undefined
+    }
 
-  const hostname = url.hostname.toLowerCase().replace(/^www\./, '')
-  if (hostname === 'youtu.be') {
-    const videoId = url.pathname.split('/')[1]
-    return /^[\w-]{11}$/.test(videoId) ? videoId : undefined
-  }
-
-  if (!['youtube.com', 'm.youtube.com', 'music.youtube.com'].includes(hostname)) {
-    return undefined
-  }
-
-  const videoId = url.searchParams.get('v')
-    ?? url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/]+)/)?.[1]
-  return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : undefined
+    const videoId = url.searchParams.get('v')
+      ?? url.pathname.match(/^\/(?:embed|shorts|live|v)\/([^/]+)/)?.[1]
+    return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : undefined
+  })
 }
 
 const searchUrl = computed(() => {

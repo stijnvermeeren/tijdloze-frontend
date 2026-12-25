@@ -7,13 +7,31 @@ div.d-flex
 
 <script setup lang="ts">
 import {mdiOpenInNew, mdiSearchWeb} from "@mdi/js";
+import {extractUrlValue} from "~/utils/extractUrlValue";
 
 const musicbrainzId = defineModel<string>()
+
+watch(musicbrainzId, (value) => {
+  if (!value) {
+    return
+  }
+
+  const id = extractMusicbrainzId(value)
+  if (id) {
+    musicbrainzId.value = id
+  }
+})
 
 const props = defineProps<{
   musicbrainzCategory: string
   query?: string
 }>()
+
+function extractMusicbrainzId(value: string): string | undefined {
+  return extractUrlValue(value, hostname => hostname === 'musicbrainz.org', url => {
+    return url.pathname.match(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i)?.[0]
+  })
+}
 
 const visitUrl = computed(() => {
   return `https://musicbrainz.org/${props.musicbrainzCategory}/${musicbrainzId.value}`
