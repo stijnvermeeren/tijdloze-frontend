@@ -3,13 +3,14 @@ div
   .equal(v-if='equal') =
   .down(v-if='down') -{{diff}}
   .up(v-if='up') +{{diff}}
-  .up(v-if='isNew') nieuw
+  .up(v-if='isNew') {{ props.hasExtendedListHistory ? 'opnieuw' : 'nieuw' }}
 </template>
 
 <script setup lang="ts">
 const props = defineProps<{
   position?: number
   previousPosition?: number
+  hasExtendedListHistory?: boolean
 }>()
 
 const diff = computed(() => {

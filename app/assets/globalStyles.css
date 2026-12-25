@@ -31,18 +31,32 @@ a:not(.v-btn) {
   cursor: pointer;
   text-decoration: none;
   color: var(--link-color);
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      color: var(--hover-link-color);
-    }
-  }
 
   &.nuxt-link-exact-active {
     cursor: default;
     color: black;
-    &:hover {
-      color: black;
-    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:not(.v-btn):not(.nuxt-link-exact-active):hover {
+    color: var(--hover-link-color);
+  }
+}
+
+/* Touch can leave :hover on the element under the finger after navigation. */
+@media (any-pointer: coarse) {
+  a:not(.v-btn):not(.nuxt-link-exact-active):hover {
+    color: var(--link-color);
+  }
+
+  .v-btn:hover > .v-btn__overlay {
+    opacity: 0;
+  }
+
+  .v-btn--active:hover > .v-btn__overlay,
+  .v-btn[aria-haspopup="menu"][aria-expanded="true"]:hover > .v-btn__overlay {
+    opacity: calc(var(--v-activated-opacity) * var(--v-theme-overlay-multiplier));
   }
 }
 

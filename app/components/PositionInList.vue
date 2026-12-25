@@ -7,7 +7,7 @@ div.container
   div.main
     position-main.position-main(:position="position" :probably-in-list="song.probablyInList(year, true)")
     position-annotation(v-if='position && previousYear')
-      position-change(:position="position" :previous-position="previousPosition")
+      position-change(:position="position" :previous-position="previousPosition" :has-extended-list-history="song.hasExtendedListHistoryBefore(year)")
   div.next(v-if="nextPosition && nextYear && !hidePreviousNext" :title="`Positie in ${nextYear.yyyy}`")
     | {{nextPosition}}
     |

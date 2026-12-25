@@ -8,14 +8,12 @@ item-with-media.songWithCover
   template(v-if="!hideSubtitle || (albumSubtitle && song.secondArtist)" #subtitle)
     span.albumSubtitle(v-if="albumSubtitle")
       template(v-if="!hideSubtitle")
-        v-icon(:icon='mdiAlbum' size='small' aria-hidden='true')
-        span.albumDetails
-          album-link(:album='song.album')
-          | {{'\u00a0·\u00a0' + song.album.releaseYear}}
+        v-icon.albumIcon(:icon='mdiAlbum' size='small' aria-hidden='true')
+        album-link(:album='song.album')
+        | {{'\u00a0·\u00a0' + song.album.releaseYear}}
       span.secondArtist(v-if="creditedArtist")
-        span(v-if="!hideSubtitle") ·
-        | met
-        artist-link(:artist="creditedArtist")
+        | {{ hideSubtitle ? 'met ' : ' · met ' }}
+        artist-link.artistName(:artist="creditedArtist")
     template(v-else)
       | van #[song-artist-link(:song='song' :plain-artist="plainArtist")] uit {{song.album.releaseYear}}
   template(v-if="attribution" #extra)
@@ -75,19 +73,13 @@ onMounted(() => {
 }
 
 .albumSubtitle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  max-width: 100%;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
-.albumDetails {
-  min-width: 0;
+.albumIcon {
+  margin-right: 0.3em;
+  vertical-align: text-bottom;
 }
 
-.secondArtist {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-}
 </style>
