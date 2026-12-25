@@ -29,7 +29,8 @@ const props = defineProps<{
 
 function extractMusicbrainzId(value: string): string | undefined {
   return extractUrlValue(value, hostname => hostname === 'musicbrainz.org', url => {
-    return url.pathname.match(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/i)?.[0]
+    const match = url.pathname.match(/^\/([^/]+)\/([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})(?:\/|$)/i)
+    return match?.[1] === props.musicbrainzCategory ? match[2] : undefined
   })
 }
 
