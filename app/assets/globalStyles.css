@@ -45,7 +45,7 @@ a:not(.v-btn) {
 }
 
 /* Touch can leave :hover on the element under the finger after navigation. */
-@media (any-pointer: coarse) {
+@media (hover: none) and (pointer: coarse) {
   a:not(.v-btn):not(.nuxt-link-exact-active):hover {
     color: var(--link-color);
   }
