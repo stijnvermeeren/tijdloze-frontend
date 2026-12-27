@@ -69,6 +69,9 @@ const songRef = useTemplateRef<InstanceType<typeof SongWizard>>('songRef')
 const hasSecondArtist = ref(false)
 const submitting = ref(false)
 const createdSong = ref<ApiIdResponse | undefined>(undefined)
+const submittedArtistId = ref<number | undefined>(undefined)
+const submittedSecondArtistId = ref<number | undefined>(undefined)
+const submittedAlbumId = ref<number | undefined>(undefined)
 const submitError = ref('')
 
 const props = withDefaults(defineProps<{
@@ -108,15 +111,18 @@ async function submit() {
   submitError.value = ''
   try {
     if (!createdSong.value) {
-      const payloadArtistId = await artistRef.value!.submit()
+      submittedArtistId.value ??= await artistRef.value!.submit()
+      const payloadArtistId = submittedArtistId.value
       if (!payloadArtistId) return
 
       let payloadSecondArtistId = undefined
       if (hasSecondArtist.value) {
-        payloadSecondArtistId = await secondArtistRef.value!.submit()
+        submittedSecondArtistId.value ??= await secondArtistRef.value!.submit()
+        payloadSecondArtistId = submittedSecondArtistId.value
       }
 
-      const payloadAlbumId = await albumRef.value!.submit(payloadArtistId)
+      submittedAlbumId.value ??= await albumRef.value!.submit(payloadArtistId)
+      const payloadAlbumId = submittedAlbumId.value
       if (!payloadAlbumId) return
 
       createdSong.value = await songRef.value!.submit(payloadArtistId, payloadSecondArtistId, payloadAlbumId)
@@ -138,11 +144,14 @@ function reset() {
   albumRef.value!.reset()
   songRef.value!.reset()
   createdSong.value = undefined
+  submittedArtistId.value = undefined
+  submittedSecondArtistId.value = undefined
+  submittedAlbumId.value = undefined
   submitError.value = ''
 }
 
 function discardCreatedSong() {
-  if (createdSong.value) reset()
+  if (createdSong.value || submittedArtistId.value || submittedSecondArtistId.value || submittedAlbumId.value) reset()
 }
 
 defineExpose({
