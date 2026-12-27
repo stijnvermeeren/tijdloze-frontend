@@ -1,17 +1,18 @@
 <template lang="pug">
 div
-  div(:inert="submitting || !!createdSong || !!submittedArtistId || !!submittedSecondArtistId || !!submittedAlbumId")
-    div
+  div(:inert="submitting || !!createdSong")
+    div(:inert="!!submittedArtistId")
       div.heading Artiest
       admin-new-song-wizard-artist.indent(ref="artistRef")
-    div
+    div(:inert="!!submittedSecondArtistId")
       v-checkbox(v-model="hasSecondArtist" label="Tweede artiest")
-    div(v-show="hasSecondArtist")
+    div(v-show="hasSecondArtist" :inert="!!submittedSecondArtistId")
       div.heading Tweede artiest
       admin-new-song-wizard-artist.indent(ref="secondArtistRef")
 
-    div.heading Album
-    admin-new-song-wizard-album.indent(:artist-id="artistId" ref="albumRef")
+    div(:inert="!!submittedAlbumId")
+      div.heading Album
+      admin-new-song-wizard-album.indent(:artist-id="artistId" ref="albumRef")
 
     div.heading Nummer
     admin-new-song-wizard-song(
