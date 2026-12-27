@@ -38,7 +38,7 @@ function extractYoutubeVideoId(value: string): string | undefined {
   }, (url, hostname) => {
     if (hostname === 'youtu.be') {
       const videoId = url.pathname.split('/')[1]
-      return /^[\w-]{11}$/.test(videoId) ? videoId : undefined
+      return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : undefined
     }
 
     const videoId = url.searchParams.get('v')

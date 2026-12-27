@@ -9,7 +9,11 @@ export default async function (auth0: ReturnType<typeof useAuth0>) {
   if (user) {
     const authStore = useAuthStore()
     try {
-      authStore.accessToken = await auth0.getAccessTokenSilently()
+      const accessToken = await auth0.getAccessTokenSilently()
+      if (!accessToken) {
+        throw new Error('Auth0 did not return an access token')
+      }
+      authStore.accessToken = accessToken
 
       const data = {
         name: user.name,

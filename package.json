@@ -43,6 +43,7 @@
     "@types/d3-array": "^3.2.2",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.2.0",
+    "@types/node": "^26.6.12",
     "@types/ramda": "^0.32.0",
     "@types/sanitize-html": "^2.16.2",
     "@vue/language-plugin-pug": "^3.4.1",
