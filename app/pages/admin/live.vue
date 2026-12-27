@@ -223,7 +223,7 @@ function loadNextFromImport() {
     nextPosition.value = nextPositionAuto.value
   }
 }
-function startImport(songs: ImportSong[]) {
+async function startImport(songs: ImportSong[]) {
   const allSongs = useRepo(Song).withAll().get()
   for (const song of songs) {
     const queryFragments = useSearchQueryFragments(song.query)
@@ -235,6 +235,8 @@ function startImport(songs: ImportSong[]) {
 
   importSongs.value = songs
   loadNextFromImport();
+  await nextTick()
+  nextSongTitle.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
 }
 function cancelImport() {
   importSongs.value = []
