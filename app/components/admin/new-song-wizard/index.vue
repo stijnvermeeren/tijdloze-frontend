@@ -1,27 +1,29 @@
 <template lang="pug">
 div
-  div
-    div.heading Artiest
-    admin-new-song-wizard-artist.indent(ref="artistRef")
-  div
-    v-checkbox(v-model="hasSecondArtist" label="Tweede artiest")
-  div(v-show="hasSecondArtist")
-    div.heading Tweede artiest
-    admin-new-song-wizard-artist.indent(ref="secondArtistRef")
+  div(:inert="submitting || !!createdSong")
+    div
+      div.heading Artiest
+      admin-new-song-wizard-artist.indent(ref="artistRef")
+    div
+      v-checkbox(v-model="hasSecondArtist" label="Tweede artiest")
+    div(v-show="hasSecondArtist")
+      div.heading Tweede artiest
+      admin-new-song-wizard-artist.indent(ref="secondArtistRef")
 
-  div.heading Album
-  admin-new-song-wizard-album.indent(:artist-id="artistId" ref="albumRef")
+    div.heading Album
+    admin-new-song-wizard-album.indent(:artist-id="artistId" ref="albumRef")
 
-  div.heading Nummer
-  admin-new-song-wizard-song(
-    :artist-id="artistId"
-    :artist-name="artistRef?.artistName"
-    :album-title="albumRef?.albumTitle"
-    ref="songRef"
-    @existingSong="emit('existingSong', $event)"
-  )
+    div.heading Nummer
+    admin-new-song-wizard-song(
+      :artist-id="artistId"
+      :artist-name="artistRef?.artistName"
+      :album-title="albumRef?.albumTitle"
+      ref="songRef"
+      @existingSong="emit('existingSong', $event)"
+    )
 
   div
+    ui-alert(v-if="submitError" type="error") {{submitError}}
     slot(name="submit" :is-valid="isValid" :submitting="submitting" :submit="submit")
       v-btn(
         color="blue"
@@ -33,6 +35,7 @@ div
 </template>
 
 <script setup lang="ts">
+import type { ApiIdResponse } from '~/api/contracts'
 import type ArtistWizard from './Artist.vue'
 import type AlbumWizard from './Album.vue'
 import type SongWizard from './Song.vue'
@@ -65,6 +68,8 @@ const songRef = useTemplateRef<InstanceType<typeof SongWizard>>('songRef')
 
 const hasSecondArtist = ref(false)
 const submitting = ref(false)
+const createdSong = ref<ApiIdResponse | undefined>(undefined)
+const submitError = ref('')
 
 const props = withDefaults(defineProps<{
   buttonLabel?: string
@@ -83,6 +88,7 @@ const isValid = computed<boolean>(() => {
 })
 
 async function loadPreset(preset: SongPreset) {
+  discardCreatedSong()
   await artistRef.value!.loadPreset(preset.artistName, preset.artistMBId, preset.artistCountryId)
 
   if (preset.secondArtistName) {
@@ -98,39 +104,49 @@ async function loadPreset(preset: SongPreset) {
 }
 
 async function submit() {
-  submitting.value = true;
+  submitting.value = true
+  submitError.value = ''
+  try {
+    if (!createdSong.value) {
+      const payloadArtistId = await artistRef.value!.submit()
+      if (!payloadArtistId) return
 
-  let payloadArtistId = await artistRef.value!.submit()
-  if (!payloadArtistId) {
-    submitting.value = false;
-    return
+      let payloadSecondArtistId = undefined
+      if (hasSecondArtist.value) {
+        payloadSecondArtistId = await secondArtistRef.value!.submit()
+      }
+
+      const payloadAlbumId = await albumRef.value!.submit(payloadArtistId)
+      if (!payloadAlbumId) return
+
+      createdSong.value = await songRef.value!.submit(payloadArtistId, payloadSecondArtistId, payloadAlbumId)
+    }
+
+    emit('newSong', createdSong.value)
+  } catch (error) {
+    console.error('Failed to create song', error)
+    submitError.value = 'Het aanmaken is mislukt of kon niet worden bevestigd. Controleer of het nummer al bestaat voordat je opnieuw probeert.'
+  } finally {
+    submitting.value = false
   }
+}
 
-  let payloadSecondArtistId = undefined;
-  if (hasSecondArtist.value) {
-    payloadSecondArtistId = await secondArtistRef.value!.submit()
-  }
-
-  const payloadAlbumId = await albumRef.value!.submit(payloadArtistId)
-  if (!payloadAlbumId) {
-    submitting.value = false;
-    return
-  }
-
-  const song = await songRef.value!.submit(payloadArtistId, payloadSecondArtistId, payloadAlbumId)
-
+function reset() {
   artistRef.value!.reset()
   hasSecondArtist.value = false
   secondArtistRef.value!.reset()
   albumRef.value!.reset()
   songRef.value!.reset()
+  createdSong.value = undefined
+  submitError.value = ''
+}
 
-  emit('newSong', song)
-  submitting.value = false;
+function discardCreatedSong() {
+  if (createdSong.value) reset()
 }
 
 defineExpose({
-  loadPreset
+  discardCreatedSong, loadPreset, reset, submitting
 })
 </script>
 

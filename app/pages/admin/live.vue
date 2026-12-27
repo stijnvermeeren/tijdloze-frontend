@@ -15,12 +15,14 @@ div
       |
       | - {{ previousSong.title }}
       |
-      v-btn(@click='undo()' :disabled='processing' rounded size="small") Ongedaan maken
+      v-btn(@click='undo()' :disabled='busy' :loading="removal?.source === 'undo'" rounded size="small") Ongedaan maken
 
-  v-btn(v-if='!lastSong' @click='deleteYear' rounded color="warning")
+  ui-alert(v-if="removalError && (removalError.source === 'undo' || !currentYear || !topSongs.length)" type="error") {{removalError.message}}
+
+  v-btn(v-if='!lastSong' @click='deleteYear' :disabled="busy" rounded color="warning")
     | Jaar {{currentYear?.yyyy}} starten ongedaan maken
 
-  v-btn(v-if='lastPosition === 1 && nextYearYyyy !== currentYear?.yyyy' @click='startYear' rounded color="blue")
+  v-btn(v-if='lastPosition === 1 && nextYearYyyy !== currentYear?.yyyy' @click='startYear' :disabled="busy" rounded color="blue")
     | Jaar {{nextYearYyyy}} starten
 
   ui-card.overflow-visible
@@ -39,13 +41,14 @@ div
       ) Zoek info op Google
 
     div
-      admin-m-b-dataset-search(
-        v-model="query"
-        @mbHit='fillMBData($event)'
-        @search="nextSongTab = 'hide'"
-        @selectSearchResult="selectExistingSong($event.item)"
-        ref="search"
-      )
+      div(:inert="busy")
+        admin-m-b-dataset-search(
+          v-model="query"
+          @mbHit='fillMBData($event)'
+          @search="startSearch"
+          @selectSearchResult="selectExistingSong($event.item)"
+          ref="search"
+        )
 
       hr.my-2
 
@@ -60,7 +63,9 @@ div
           v-model="nextPosition"
           :year="currentYear?.yyyy"
           :list="currentList"
-          :busy="processing"
+          :busy="adding"
+          :disabled="(busy && !adding) || !!additionError"
+          :error="additionError"
           @submit="add(nextSong.id)"
         )
 
@@ -75,18 +80,19 @@ div
               v-model="nextPosition"
               :year="currentYear?.yyyy"
               :list="currentList"
-              :disabled="!isValid"
-              :busy="submitting || processing"
+              :disabled="!isValid || !!additionError || (busy && !adding && !submitting)"
+              :busy="submitting || adding"
+              :error="additionError"
               @submit="submit"
             )
 
       div(v-if="nextSongTab === 'hide'")
-        v-btn(@click="nextSongTab = 'new'" variant="plain" ripple) Nieuw nummer manueel toevoegen
+        v-btn(@click="nextSongTab = 'new'" :disabled="busy" variant="plain" ripple) Nieuw nummer manueel toevoegen
 
   ui-card(v-if="currentYear && topSongs.length" :title="`Hoogste nummers toegevoegd in ${currentYear.yyyy}`")
     template(#buttons)
-      nuxt-link(to="/admin/lijst")
-        v-btn(color="amber" rounded size="small") Nummers verwijderen uit de lijst
+      v-btn(to="/admin/lijst" :disabled="busy" color="amber" rounded size="small") Nummers verwijderen uit de lijst
+    ui-alert(v-if="removalError?.source === 'entry'" type="error") {{removalError.message}}
     div.live-list-entry(v-for="entry in topSongs" :key="entry.position")
       song-with-position.live-list-song(
         :song="entry.song"
@@ -98,14 +104,15 @@ div
         :icon="mdiDelete"
         title="uit de lijst verwijderen"
         aria-label="uit de lijst verwijderen"
-        :disabled="processing"
+        :disabled="busy"
+        :loading="removal?.source === 'entry' && removal.position === entry.position && removal.year === currentYear.yyyy"
         size="x-small"
         @click="confirmRemove(entry.position, entry.song, currentYear.yyyy)"
       )
 
   ui-card(:title="`Tijdloze ${currentYear?.yyyy}: import`")
     template(#buttons)
-      v-btn(v-if="importSongs.length" @click="cancelImport" color="amber" rounded size="small") Import annuleren
+      v-btn(v-if="importSongs.length" @click="cancelImport" :disabled="busy" color="amber" rounded size="small") Import annuleren
     div(v-if="importSongs.length")
       div In de wachtrij om geïmporteerd te worden...
       div(v-for="{overridePosition, query} in importSongs")
@@ -113,7 +120,8 @@ div
         =" "
         span {{query}}
     div(v-else)
-      admin-import-form(:startPosition="numericNextPosition" @startImport="startImport")
+      div(:inert="busy")
+        admin-import-form(:startPosition="numericNextPosition" @startImport="startImport")
 </template>
 
 <script setup lang="ts">
@@ -121,6 +129,7 @@ import type { MBDatasetHit } from '~/api/contracts'
 import { apiEndpoints } from '~/api/endpoints'
 import type MBDatasetSearch from '~/components/admin/MBDatasetSearch.vue'
 import type NewSongWizard from '~/components/admin/new-song-wizard/index.vue'
+import List from "~/orm/List";
 import Song from "~/orm/Song";
 import {mdiDelete, mdiSearchWeb} from "@mdi/js";
 import {useRepo} from "pinia-orm";
@@ -137,6 +146,8 @@ definePageMeta({ middleware: 'admin' })
 const wizard = useTemplateRef<InstanceType<typeof NewSongWizard>>('wizard')
 const search = useTemplateRef<InstanceType<typeof MBDatasetSearch>>('search')
 const nextSongTitle = useTemplateRef<HTMLElement>('nextSongTitle')
+let unmounted = false
+onUnmounted(() => { unmounted = true })
 
 const {lastSong, lastPosition} = storeToRefs(useRootStore())
 const {currentYear} = storeToRefs(useYearStore())
@@ -144,6 +155,11 @@ const {currentYear} = storeToRefs(useYearStore())
 const nextSongTab = ref('hide')
 const nextSong = ref<Song | undefined>(undefined)
 const processing = ref(false)
+const adding = ref(false)
+const removal = ref<{ position: number; year: number; source: 'undo' | 'entry' } | undefined>(undefined)
+const additionError = ref('')
+const removalError = ref<{ source: 'undo' | 'entry'; message: string } | undefined>(undefined)
+const busy = computed(() => processing.value || !!wizard.value?.submitting)
 const query = ref('')
 const importQuery = ref('')
 const importSongs = ref<ImportSong[]>([])
@@ -168,7 +184,7 @@ const previousSong = computed(() => {
   return currentList.value.find(entry => entry.position === addition.position && entry.song.id === addition.songId)?.song
 })
 watch(nextPositionAuto, (newValue) => {
-  if (!importQuery.value) {
+  if (!importQuery.value && !adding.value) {
     nextPosition.value = newValue
   }
 })
@@ -221,7 +237,14 @@ function startImport(songs: ImportSong[]) {
 function cancelImport() {
   importSongs.value = []
 }
+function startSearch() {
+  wizard.value?.discardCreatedSong()
+  additionError.value = ''
+  nextSongTab.value = 'hide'
+}
 function selectExistingSong(song: Song) {
+  wizard.value?.discardCreatedSong()
+  additionError.value = ''
   nextSongTab.value = 'existing';
   nextSong.value = song;
 }
@@ -247,22 +270,33 @@ function fillMBData(data: MBDatasetHit) {
   });
 }
 async function undo() {
-  await remove(previousAddition.value!.position, previousAddition.value!.year)
+  await remove(previousAddition.value!.position, previousAddition.value!.year, 'undo')
 }
 async function confirmRemove(position: number, song: Song, year: number) {
   if (confirm(`"${song.artist.name} - ${song.title}" (positie ${position}) verwijderen uit de lijst van ${year}?`)) {
-    await remove(position, year)
+    await remove(position, year, 'entry')
   }
 }
-async function remove(position: number, year: number) {
+async function waitForListPosition(year: number, position: number, songId: number | undefined) {
+  await until(() => useRepo(List).find(year)?.songIds[position - 1] ?? undefined)
+    .toBe(songId, { timeout: 15000, throwOnTimeout: true })
+}
+async function remove(position: number, year: number, source: 'undo' | 'entry') {
   processing.value = true;
+  removal.value = { position, year, source }
+  removalError.value = undefined
   try {
     await $api(apiEndpoints.listEntry.delete(year, position))
+    await waitForListPosition(year, position, undefined)
     if (year === previousAddition.value?.year && position === previousAddition.value.position) {
       previousAddition.value = undefined
     }
+  } catch (error) {
+    console.error('Failed to remove list entry or confirm the update', error)
+    removalError.value = { source, message: 'De wijziging is mogelijk opgeslagen maar nog niet zichtbaar. Vernieuw de pagina en controleer de lijst voordat je opnieuw probeert.' }
   } finally {
     processing.value = false;
+    removal.value = undefined
   }
 }
 async function startYear() {
@@ -281,21 +315,38 @@ async function add(songId: number) {
     throw new Error('Invalid list position')
   }
   processing.value = true;
+  adding.value = true
+  additionError.value = ''
   const year = currentYear.value!.yyyy
+  const isNewSong = nextSongTab.value === 'new'
   const data = {
     songId
   }
-  await $api(apiEndpoints.listEntry.create(year, position), data)
-  previousAddition.value = year === currentYear.value?.yyyy
-    ? { position, songId, year }
-    : undefined
-  nextSongTab.value = 'hide';
-  nextSong.value = undefined;
-  processing.value = false;
+  try {
+    try {
+      await $api(apiEndpoints.listEntry.create(year, position), data)
+      await waitForListPosition(year, position, songId)
+    } catch (error) {
+      console.error('Failed to add list entry or confirm the update', error)
+      additionError.value = 'De wijziging is mogelijk opgeslagen maar nog niet zichtbaar. Vernieuw de pagina en controleer de lijst voordat je opnieuw probeert.'
+      return
+    }
 
-  loadNextFromImport();
-  await nextTick()
-  nextSongTitle.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+    if (unmounted) return
+    if (isNewSong) wizard.value?.reset()
+    previousAddition.value = year === currentYear.value?.yyyy
+      ? { position, songId, year }
+      : undefined
+    nextSongTab.value = 'hide';
+    nextSong.value = undefined;
+
+    loadNextFromImport();
+    await nextTick()
+    nextSongTitle.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+  } finally {
+    processing.value = false;
+    adding.value = false
+  }
 }
 </script>
 
