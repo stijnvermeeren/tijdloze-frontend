@@ -124,7 +124,7 @@ function possibleSong(song: Song) {
 }
 
 defineExpose({
-  setQuery
+  setQuery, processing
 })
 </script>
 

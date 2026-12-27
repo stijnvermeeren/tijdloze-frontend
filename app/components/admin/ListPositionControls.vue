@@ -11,7 +11,9 @@ div.add-controls
     hide-details
   )
   v-btn(@click="emit('submit')" :disabled="disabled || busy || !validPosition" height="40" rounded)
+    v-progress-circular.mr-2(v-if="busy" size="small" indeterminate)
     | Toevoegen
+ui-alert(v-if="error" type="error") {{error}}
 div.position-warnings
   admin-list-position-warnings(:position="position" :list="list")
 </template>
@@ -24,6 +26,7 @@ defineProps<{
   list: ListEntry[]
   disabled?: boolean
   busy?: boolean
+  error?: string
 }>()
 
 const position = defineModel<number | string>({ required: true })
