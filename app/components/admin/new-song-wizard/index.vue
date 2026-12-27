@@ -143,6 +143,7 @@ function reset() {
 
 function discardCreatedSong() {
   if (createdSong.value) reset()
+  else submitError.value = ''
 }
 
 defineExpose({
