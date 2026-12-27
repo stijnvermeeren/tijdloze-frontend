@@ -38,7 +38,7 @@ div
         target="_blank"
       ) Zoek info op Google
 
-    div(v-show="(numericNextPosition !== undefined && numericNextPosition > 0) || nextSongTab === 'new' || (nextSongTab === 'existing' && nextSong)")
+    div
       admin-m-b-dataset-search(
         v-model="query"
         @mbHit='fillMBData($event)'
