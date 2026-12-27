@@ -1,7 +1,7 @@
 <template lang="pug">
 .graph(@mouseleave="hoverYear = undefined")
-  v-btn-toggle(v-model="extended" mandatory density="compact" color="blue" variant="outlined")
-    v-btn(:disabled="!hasTop100Entry" size="small" :value="false") Top 100
+  v-btn-toggle(v-model="extended" @update:model-value="selectedManually = true" mandatory density="compact" color="blue" variant="outlined")
+    v-btn(:disabled="!canShowTop100" size="small" :value="false") Top 100
     v-btn(size="small" :value="true") Volledige lijst
   .tooltip(v-if="!!hoverYear && tooltipEntries.length" :style="tooltipStyle")
     .year
@@ -82,6 +82,7 @@ const props = withDefaults(defineProps<{
 
 const {width, height, fullWidth, fullHeight, margin} = useGraphConstants()
 const {xBandScale, xScale, yScale, years, songLine, extended, greyBackgroundPoints} = useGraph()
+const {currentYear} = storeToRefs(useYearStore())
 const {onHover, hoverYear, hoverLineX, tooltipStyle} = useGraphHover(
   xBandScale,
   xScale,
@@ -90,14 +91,24 @@ const {onHover, hoverYear, hoverLineX, tooltipStyle} = useGraphHover(
 )
 
 const hoverIndex = ref<number | undefined>(undefined)
+const selectedManually = ref(false)
 
 const hasTop100Entry = computed(() => {
   return props.entries.some(entry => entry.isTop100)
 })
+const hasExtendedEntry = computed(() => {
+  return props.entries.some(({song}) => Object.values(song.positions).some(position => position > 100))
+})
+const canShowTop100 = computed(() => hasTop100Entry.value || !hasExtendedEntry.value)
+const defaultExtended = computed(() => {
+  if (!hasExtendedEntry.value) return false
 
-watch(hasTop100Entry, (newValue) => {
-  if (! newValue) {
-    extended.value = true;
+  const year = currentYear.value
+  return !year || !props.entries.some(({song}) => song.probablyInList(year))
+})
+watch([defaultExtended, canShowTop100], ([defaultValue, canShow]) => {
+  if (!selectedManually.value || !canShow) {
+    extended.value = !canShow || defaultValue
   }
 }, { immediate: true })
 

@@ -101,7 +101,8 @@ async function loadExistingSong() {
         .withAll()
         .with('songs', q => q
             .with('artist')
-            .with('secondArtist'))
+            .with('secondArtist')
+            .with('album'))
         .find(props.artistId)
     if (artist) {
       for (const song of artist.songs) {
