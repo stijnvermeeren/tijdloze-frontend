@@ -18,6 +18,7 @@ div
       v-btn(@click='undo()' :disabled='busy' :loading="removal?.source === 'undo'" rounded size="small") Ongedaan maken
 
   ui-alert(v-if="removalError && (removalError.source === 'undo' || !currentYear || !topSongs.length)" type="error") {{removalError.message}}
+  ui-alert(v-if="yearMutationError" type="error") {{yearMutationError}}
 
   v-btn(v-if='!lastSong' @click='deleteYear' :disabled="busy" rounded color="warning")
     | Jaar {{currentYear?.yyyy}} starten ongedaan maken
@@ -158,6 +159,7 @@ const processing = ref(false)
 const adding = ref(false)
 const removal = ref<{ position: number; year: number; source: 'undo' | 'entry' } | undefined>(undefined)
 const additionError = ref('')
+const yearMutationError = ref('')
 const removalError = ref<{ source: 'undo' | 'entry'; message: string } | undefined>(undefined)
 const busy = computed(() => processing.value || !!wizard.value?.submitting || !!search.value?.processing)
 const query = ref('')
@@ -302,14 +304,28 @@ async function remove(position: number, year: number, source: 'undo' | 'entry') 
   }
 }
 async function startYear() {
-  processing.value = true;
-  await $api(apiEndpoints.year.create(nextYearYyyy.value), undefined)
-  processing.value = false;
+  processing.value = true
+  yearMutationError.value = ''
+  try {
+    await $api(apiEndpoints.year.create(nextYearYyyy.value), undefined)
+  } catch (error) {
+    console.error('Failed to start year', error)
+    yearMutationError.value = 'Het jaar kon niet worden gestart of de wijziging kon niet worden bevestigd. Controleer de huidige status voordat je het opnieuw probeert.'
+  } finally {
+    processing.value = false
+  }
 }
 async function deleteYear() {
-  processing.value = true;
-  await $api(apiEndpoints.year.delete(currentYear.value!.yyyy))
-  processing.value = false;
+  processing.value = true
+  yearMutationError.value = ''
+  try {
+    await $api(apiEndpoints.year.delete(currentYear.value!.yyyy))
+  } catch (error) {
+    console.error('Failed to delete year', error)
+    yearMutationError.value = 'Het jaar kon niet worden verwijderd of de wijziging kon niet worden bevestigd. Controleer de huidige status voordat je het opnieuw probeert.'
+  } finally {
+    processing.value = false
+  }
 }
 async function add(songId: number) {
   const position = numericNextPosition.value
