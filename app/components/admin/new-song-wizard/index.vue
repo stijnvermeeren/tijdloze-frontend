@@ -152,6 +152,7 @@ function reset() {
 
 function discardCreatedSong() {
   if (createdSong.value || submittedArtistId.value || submittedSecondArtistId.value || submittedAlbumId.value) reset()
+  else submitError.value = ''
 }
 
 defineExpose({

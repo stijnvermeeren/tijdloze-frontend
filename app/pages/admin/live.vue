@@ -278,8 +278,10 @@ async function confirmRemove(position: number, song: Song, year: number) {
   }
 }
 async function waitForListPosition(year: number, position: number, songId: number | undefined) {
-  await until(() => useRepo(List).find(year)?.songIds[position - 1] ?? undefined)
-    .toBe(songId, { timeout: 15000, throwOnTimeout: true })
+  await until(() => {
+    const list = useRepo(List).find(year)
+    return list ? list.songIds[position - 1] : null
+  }).toBe(songId, { timeout: 15000, throwOnTimeout: true })
 }
 async function remove(position: number, year: number, source: 'undo' | 'entry') {
   processing.value = true;
