@@ -12,7 +12,11 @@ export default defineNuxtConfig({
     ]
   },
   routeRules: {
-    '/admin/**': { robots: false },
+    '/**': { swr: 30, cache: { varies: ['accept'] } },
+    '/admin/**': { robots: false, cache: { varies: ['accept'] } },
+    '/llms/**': { cache: { varies: ['accept'] } },
+    '/_og/**': { cache: false },
+    '/_og-static-fonts': { cache: false },
   },
   compatibilityDate: '2025-01-31',
   ssr: true,
