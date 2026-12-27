@@ -28,7 +28,7 @@ defineProps<{
 
 const position = defineModel<number | string>({ required: true })
 const emit = defineEmits<{ submit: [] }>()
-const validPosition = computed(() => typeof position.value === 'number' && Number.isFinite(position.value) && position.value >= 1)
+const validPosition = computed(() => typeof position.value === 'number' && Number.isInteger(position.value) && position.value >= 1)
 </script>
 
 <style scoped>
