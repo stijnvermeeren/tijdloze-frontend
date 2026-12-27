@@ -1,15 +1,11 @@
 <template lang="pug">
 Title Admin: nummers toevoegen
 div
-  div.flexTitle
-    h2 Admin: nummers toevoegen
-    div
-      nuxt-link(to="/admin/lijst")
-        v-btn(color="amber" rounded size="small") Nummers verwijderen uit de lijst
+  h2 Admin: nummers toevoegen
 
   ui-alert(v-if='previousSong'
     type="success"
-    :title="`Net toegevoegd op positie ${previousPosition} in ${currentYear?.yyyy}`"
+    :title="`Net toegevoegd op positie ${previousAddition?.position} in ${previousAddition?.year}`"
   )
     div
       | {{ previousSong.artist.name }}
@@ -27,15 +23,9 @@ div
   v-btn(v-if='lastPosition === 1 && nextYearYyyy !== currentYear?.yyyy' @click='startYear' rounded color="blue")
     | Jaar {{nextYearYyyy}} starten
 
-  ui-card.overflow-visible(title="Volgend nummer")
-    template(#buttons)
-      div
-        v-text-field.d-inline-block(
-          v-model.number="nextPosition"
-          :label="`Positie in ${currentYear?.yyyy}`"
-          type="number"
-          hide-details
-        )
+  ui-card.overflow-visible
+    template(#title)
+      span(ref="nextSongTitle") Volgend nummer
 
     div.query(v-if="importQuery")
       | Importeren van "{{importQuery}}".
@@ -48,7 +38,7 @@ div
         target="_blank"
       ) Zoek info op Google
 
-    div(v-show="nextPosition > 0")
+    div(v-show="(numericNextPosition !== undefined && numericNextPosition > 0) || nextSongTab === 'new' || (nextSongTab === 'existing' && nextSong)")
       admin-m-b-dataset-search(
         v-model="query"
         @mbHit='fillMBData($event)'
@@ -60,29 +50,58 @@ div
       hr.my-2
 
       div(v-if="nextSongTab === 'existing' && nextSong")
-        div
-          | Gevonden in de database:
-          |
-          strong {{nextSong.artist.name}} - {{nextSong.title}}
-          template(v-if="previousYear")
-            |  (in {{previousYear.yyyy}} op positie {{nextSong.position(previousYear, true)}})
-        div(v-if='nextSongFullData && nextSongFullData.spotifyId')
-          spotify(:spotify-id='nextSongFullData.spotifyId')
-        div
-          v-btn(@click='add(nextSong.id)' :disabled='!nextValid' rounded)
-            | Toevoegen op positie {{nextPosition}} in {{currentYear?.yyyy}}
+        song-with-position(
+          v-if="currentYear"
+          :song="nextSong"
+          :year="currentYear"
+          :override-position="numericNextPosition"
+        )
+        admin-list-position-controls(
+          v-model="nextPosition"
+          :year="currentYear?.yyyy"
+          :list="currentList"
+          :busy="processing"
+          @submit="add(nextSong.id)"
+        )
 
       div(v-show="nextSongTab === 'new'")
         admin-new-song-wizard(
-          :button-label='`Toevoegen op positie ${nextPosition} in ${currentYear?.yyyy}`'
           @newSong='add($event.id)'
           @existingSong='selectExistingSong($event)'
           ref="wizard"
         )
+          template(#submit="{ isValid, submitting, submit }")
+            admin-list-position-controls(
+              v-model="nextPosition"
+              :year="currentYear?.yyyy"
+              :list="currentList"
+              :disabled="!isValid"
+              :busy="submitting || processing"
+              @submit="submit"
+            )
 
       div(v-if="nextSongTab === 'hide'")
         v-btn(@click="nextSongTab = 'new'" variant="plain" ripple) Nieuw nummer manueel toevoegen
 
+  ui-card(v-if="currentYear && topSongs.length" :title="`Hoogste nummers toegevoegd in ${currentYear.yyyy}`")
+    template(#buttons)
+      nuxt-link(to="/admin/lijst")
+        v-btn(color="amber" rounded size="small") Nummers verwijderen uit de lijst
+    div.live-list-entry(v-for="entry in topSongs" :key="entry.position")
+      song-with-position.live-list-song(
+        :song="entry.song"
+        :attribution="entry.attribution"
+        :override-position="entry.position"
+        :year="currentYear"
+      )
+      v-btn(
+        :icon="mdiDelete"
+        title="uit de lijst verwijderen"
+        aria-label="uit de lijst verwijderen"
+        :disabled="processing"
+        size="x-small"
+        @click="confirmRemove(entry.position, entry.song, currentYear.yyyy)"
+      )
 
   ui-card(:title="`Tijdloze ${currentYear?.yyyy}: import`")
     template(#buttons)
@@ -94,17 +113,16 @@ div
         =" "
         span {{query}}
     div(v-else)
-      admin-import-form(:startPosition="nextPosition" @startImport="startImport")
+      admin-import-form(:startPosition="numericNextPosition" @startImport="startImport")
 </template>
 
 <script setup lang="ts">
 import type { MBDatasetHit } from '~/api/contracts'
-import type { SongData } from '~/api/contracts/song'
 import { apiEndpoints } from '~/api/endpoints'
 import type MBDatasetSearch from '~/components/admin/MBDatasetSearch.vue'
 import type NewSongWizard from '~/components/admin/new-song-wizard/index.vue'
 import Song from "~/orm/Song";
-import {mdiSearchWeb} from "@mdi/js";
+import {mdiDelete, mdiSearchWeb} from "@mdi/js";
 import {useRepo} from "pinia-orm";
 
 interface ImportSong {
@@ -118,19 +136,19 @@ definePageMeta({ middleware: 'admin' })
 
 const wizard = useTemplateRef<InstanceType<typeof NewSongWizard>>('wizard')
 const search = useTemplateRef<InstanceType<typeof MBDatasetSearch>>('search')
+const nextSongTitle = useTemplateRef<HTMLElement>('nextSongTitle')
 
 const {lastSong, lastPosition} = storeToRefs(useRootStore())
-const {currentYear, previousYear} = storeToRefs(useYearStore())
+const {currentYear} = storeToRefs(useYearStore())
 
 const nextSongTab = ref('hide')
 const nextSong = ref<Song | undefined>(undefined)
-const nextSongFullData = ref<SongData | undefined>(undefined)
 const processing = ref(false)
 const query = ref('')
 const importQuery = ref('')
 const importSongs = ref<ImportSong[]>([])
-const nextPosition = ref(lastPosition.value ? lastPosition.value - 1 : 100)
-const previousPosition = ref<number | undefined>(undefined)
+const nextPosition = ref<number | string>(lastPosition.value ? lastPosition.value - 1 : 100)
+const previousAddition = ref<{ position: number; songId: number; year: number } | undefined>(undefined)
 
 const nextYearYyyy = computed(() => {
   return (new Date()).getFullYear();
@@ -138,26 +156,30 @@ const nextYearYyyy = computed(() => {
 const nextPositionAuto = computed(() => {
   return lastPosition.value ? lastPosition.value - 1 : 100;
 })
+const numericNextPosition = computed(() => {
+  return typeof nextPosition.value === 'number' && Number.isFinite(nextPosition.value) ? nextPosition.value : undefined
+})
+const currentList = computed(() => currentYear.value ? useRootStore().list(currentYear.value) : [])
+const topSongs = computed(() => currentList.value.slice(0, 2))
 const previousSong = computed(() => {
-  if (previousPosition.value && currentYear.value) {
-    const curr = currentYear.value
-    const pos = previousPosition.value
-    return useRepo(Song).withAll().get().find((song: Song) => song.position(curr, true) === pos)
-  } else {
-    return undefined
-  }
+  const addition = previousAddition.value
+  if (!addition || addition.year !== currentYear.value?.yyyy) return undefined
+  if (topSongs.value.some(entry => entry.position === addition.position && entry.song.id === addition.songId)) return undefined
+  return currentList.value.find(entry => entry.position === addition.position && entry.song.id === addition.songId)?.song
 })
-const nextValid = computed(() => {
-  if (nextSongTab.value === 'existing') {
-    return !!nextSong.value
-  } else {
-    return true
-  }
-})
-
 watch(nextPositionAuto, (newValue) => {
   if (!importQuery.value) {
     nextPosition.value = newValue
+  }
+})
+
+watch([previousAddition, previousSong, topSongs, currentYear], ([addition, song, top, year], [oldAddition, oldSong]) => {
+  if (addition && (
+    addition.year !== year?.yyyy ||
+    top.some(entry => entry.position === addition.position && entry.song.id === addition.songId) ||
+    (addition === oldAddition && oldSong && !song)
+  )) {
+    previousAddition.value = undefined
   }
 })
 
@@ -199,11 +221,9 @@ function startImport(songs: ImportSong[]) {
 function cancelImport() {
   importSongs.value = []
 }
-async function selectExistingSong(song: Song) {
+function selectExistingSong(song: Song) {
   nextSongTab.value = 'existing';
   nextSong.value = song;
-  nextSongFullData.value = undefined;
-  nextSongFullData.value = await $api(apiEndpoints.song.byId(nextSong.value.id));
 }
 function fillMBData(data: MBDatasetHit) {
   nextSongTab.value = 'new';
@@ -227,10 +247,23 @@ function fillMBData(data: MBDatasetHit) {
   });
 }
 async function undo() {
+  await remove(previousAddition.value!.position, previousAddition.value!.year)
+}
+async function confirmRemove(position: number, song: Song, year: number) {
+  if (confirm(`"${song.artist.name} - ${song.title}" (positie ${position}) verwijderen uit de lijst van ${year}?`)) {
+    await remove(position, year)
+  }
+}
+async function remove(position: number, year: number) {
   processing.value = true;
-  await $api(apiEndpoints.listEntry.delete(currentYear.value!.yyyy, previousPosition.value!))
-  previousPosition.value = undefined;
-  processing.value = false;
+  try {
+    await $api(apiEndpoints.listEntry.delete(year, position))
+    if (year === previousAddition.value?.year && position === previousAddition.value.position) {
+      previousAddition.value = undefined
+    }
+  } finally {
+    processing.value = false;
+  }
 }
 async function startYear() {
   processing.value = true;
@@ -243,18 +276,38 @@ async function deleteYear() {
   processing.value = false;
 }
 async function add(songId: number) {
+  const position = numericNextPosition.value
+  if (position === undefined || position < 1) {
+    throw new Error('Invalid list position')
+  }
   processing.value = true;
-  const position = nextPosition.value
+  const year = currentYear.value!.yyyy
   const data = {
     songId
   }
-  await $api(apiEndpoints.listEntry.create(currentYear.value!.yyyy, position), data)
-  previousPosition.value = position;
+  await $api(apiEndpoints.listEntry.create(year, position), data)
+  previousAddition.value = year === currentYear.value?.yyyy
+    ? { position, songId, year }
+    : undefined
   nextSongTab.value = 'hide';
   nextSong.value = undefined;
-  nextSongFullData.value = undefined;
   processing.value = false;
 
   loadNextFromImport();
+  await nextTick()
+  nextSongTitle.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
 }
 </script>
+
+<style scoped>
+.live-list-entry {
+  display: flex;
+  align-items: center;
+}
+
+.live-list-song {
+  flex: 1;
+  min-width: 0;
+}
+
+</style>

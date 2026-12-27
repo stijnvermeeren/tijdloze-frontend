@@ -44,6 +44,8 @@ export function applyCoreDataResponse(
 
 export async function reloadCoreData() {
   const { $api } = useNuxtApp()
+  // The API refreshes its cache asynchronously; wait to reduce the chance of loading stale data.
+  await new Promise<void>(resolve => setTimeout(resolve, 1000))
   const coreDataResponse = await $api(apiEndpoints.coreData.root())
 
   applyCoreDataResponse(coreDataResponse)

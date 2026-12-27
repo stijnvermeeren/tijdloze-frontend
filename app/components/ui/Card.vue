@@ -59,7 +59,14 @@ function toggle() {
 
 .cardTitle {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
+}
+
+.cardTitle > div:first-child {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .buttons {
