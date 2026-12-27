@@ -22,12 +22,14 @@ div
   )
 
   div
-    v-btn(
-      color="blue"
-      rounded
-      :disabled='!isValid || submitting'
-      @click='submit'
-    ) {{buttonLabel}}
+    slot(name="submit" :is-valid="isValid" :submitting="submitting" :submit="submit")
+      v-btn(
+        color="blue"
+        rounded
+        :disabled='!isValid || submitting'
+        @click='submit'
+      ) {{buttonLabel}}
+    slot(name="after-submit")
 </template>
 
 <script setup lang="ts">

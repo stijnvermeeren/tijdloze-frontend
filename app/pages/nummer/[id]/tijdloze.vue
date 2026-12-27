@@ -6,11 +6,11 @@
         th.year Jaar
         th.position Positie
     tbody
-      tr(v-for='year in yearsWithEntries' :key='year.yyyy')
+      tr(v-for='entry in yearsWithEntries' :key='entry.year.yyyy' :class='{ "year-gap": entry.hasGapBefore }')
         td.year
-          year-link(:year='year')
+          year-link(:year='entry.year')
         td.position
-          position-with-change(:song='song' :year='year')
+          position-with-change(:song='song' :year='entry.year')
 </template>
 
 <script setup lang="ts">
@@ -24,7 +24,14 @@ const {years} = storeToRefs(useYearStore())
 const intervals = computed(() => {
   return allEntriesIntervals([props.song], years.value, true);
 })
-const yearsWithEntries = computed(() => intervals.value.flat().reverse())
+const yearsWithEntries = computed(() => intervals.value
+  .slice()
+  .reverse()
+  .flatMap((interval, intervalIndex) => interval.slice().reverse().map((year, yearIndex) => ({
+    year,
+    hasGapBefore: intervalIndex > 0 && yearIndex === 0,
+  })))
+)
 </script>
 
 <style scoped>
@@ -35,6 +42,10 @@ table.song-entries {
   tbody td {
     padding-top: 0.5em;
     padding-bottom: 0.5em;
+  }
+
+  tbody tr.year-gap td {
+    padding-top: 2em;
   }
 }
 </style>
