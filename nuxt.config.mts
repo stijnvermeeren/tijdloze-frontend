@@ -12,7 +12,7 @@ export default defineNuxtConfig({
     ]
   },
   routeRules: {
-    '/**': { swr: 30, cache: { varies: ['accept'] } },
+    '/**': { cache: { varies: ['accept'] } },
     '/admin/**': { robots: false, cache: { varies: ['accept'] } },
     '/llms/**': { cache: { varies: ['accept'] } },
     '/_og/**': { cache: false },
