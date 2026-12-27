@@ -1,6 +1,6 @@
 <template lang="pug">
 div
-  div(:inert="submitting || !!createdSong")
+  div(:inert="submitting || !!createdSong || !!submittedArtistId || !!submittedSecondArtistId || !!submittedAlbumId")
     div
       div.heading Artiest
       admin-new-song-wizard-artist.indent(ref="artistRef")
