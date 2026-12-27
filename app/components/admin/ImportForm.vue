@@ -1,33 +1,37 @@
 <template lang="pug">
 div
-  ui-alert
+  v-select(
+    v-model="importMode"
+    :items="[{value: 'manual', title: 'Expliciete positie in het begin van elke lijn'}, {value: 'auto', title: 'Automatische telling'}, {value: 'regex', title: 'Regex'}]"
+    label="Importmethode"
+  )
+  div.d-flex(v-if="importMode === 'auto'")
+    v-text-field(
+      v-model="importStart"
+      :min="1"
+      type="number"
+      label="Bovenaan is positie"
+      hide-details
+    )
+    =" "
+    span en dan
+    =" "
+    v-select(
+      v-model="importStep"
+      :items="[{value: -1, title: 'stijgend (e.g. van 100 naar 1)'}, {value: 1, title: 'dalend (e.g. van 1 naar 100)'}]"
+      hide-details
+    )
+  div.d-flex(v-if="importMode === 'regex'")
+    v-text-field(v-model="regex" hide-details label="Regex")
+  div
+    v-checkbox(v-model="reverse" label="Van onder naar boven" hide-details)
+  ui-alert(v-if="importMode === 'regex'")
+    | Posities die al gedefinieerd zijn in de lijst worden genegeerd
+  ui-alert(v-else)
     ul
       li Eén nummer (artiest + titel) per lijn
       li Lege lijnen en posities die al gedefinieerd zijn in de lijst worden genegeerd
-  v-checkbox(v-model="reverse" label="Van onder naar boven")
-  v-radio-group(v-model="importMode")
-    v-radio(v-model="importMode" value="manual" label="Expliciete positie in het begin van elke lijn")
-    v-radio(v-model="importMode" value="auto" label="Automatische telling")
-    div.d-flex(v-if="importMode === 'auto'")
-      v-text-field(
-        v-model="importStart"
-        :min="1"
-        type="number"
-        label="Bovenaan is positie"
-        hide-details
-      )
-      =" "
-      span en dan
-      =" "
-      v-select(
-        v-model="importStep"
-        :items="[{value: -1, title: 'stijgend (e.g. van 100 naar 1)'}, {value: 1, title: 'dalend (e.g. van 1 naar 100)'}]"
-        hide-details
-      )
-    v-radio(v-model="importMode" value="regex" label="Regex")
-    div.d-flex(v-if="importMode === 'regex'")
-      v-text-field(v-model="regex" :disabled="importMode !== 'regex'")
-    v-textarea(v-model="importText" :rows="8" :placeholder="importPlaceholder")
+  v-textarea(v-model="importText" :rows="8" :placeholder="importPlaceholder")
   div
     v-btn(@click="startImport") Import beginnen
 </template>
