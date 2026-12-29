@@ -6,7 +6,7 @@ div
     ui-admin-link-btn(to="/admin/comments") Admin: verwijderde reacties terugzetten
   template(v-if="paginationReady")
     div.paginationRow(v-if="page === 1")
-      v-btn(:icon="mdiRefresh" size="small" density="comfortable" title="Reacties vernieuwen" aria-label="Reacties vernieuwen" @click="reload" :loading="status3 === 'pending'")
+      v-btn(:icon="mdiRefresh" size="small" density="comfortable" title="Reacties vernieuwen" aria-label="Reacties vernieuwen" @click="reload" :loading="status2 === 'pending' || status3 === 'pending'")
       comments-pager(:page='page' :pages='pages ')
     comments-pager(v-else :page='page' :pages='pages ')
     template(v-if='page === 1')
