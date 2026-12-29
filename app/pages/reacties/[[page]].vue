@@ -5,7 +5,10 @@ div
     h2 Reageer op de Tijdloze
     ui-admin-link-btn(to="/admin/comments") Admin: verwijderde reacties terugzetten
   template(v-if="paginationReady")
-    comments-pager(:page='page' :pages='pages ')
+    div.paginationRow(v-if="page === 1")
+      v-btn(:icon="mdiRefresh" size="small" density="comfortable" title="Reacties vernieuwen" aria-label="Reacties vernieuwen" @click="reload" :loading="status3 === 'pending'")
+      comments-pager(:page='page' :pages='pages ')
+    comments-pager(v-else :page='page' :pages='pages ')
     template(v-if='page === 1')
       template(v-if="!commentsOn")
         .message
@@ -28,6 +31,7 @@ div
   import { apiEndpoints } from '~/api/endpoints'
   import { textKey } from '~/api/endpoints/text'
   import { queryKeys } from '~/api/queryKeys'
+  import { mdiRefresh } from '@mdi/js'
   import useClientDataRefresh from "~/composables/useClientDataRefresh";
 
   const commentsPerPage = 20;
@@ -54,10 +58,11 @@ div
   useClientDataRefresh(refreshComments)
 
   const paginationReady = computed(() => {
-    return status1.value === 'success' && status2.value === 'success'
+    return (status1.value === 'success' || commentsOn.value !== undefined)
+      && (status2.value === 'success' || commentCount.value !== undefined)
   })
   const commentsReady = computed(() => {
-    return paginationReady.value && status3.value === 'success'
+    return paginationReady.value && (status3.value === 'success' || comments.value !== undefined)
   })
 
   const pages = computed(() => {
@@ -84,5 +89,12 @@ div
 .form {
   max-width: 780px;
   margin: 1em auto 2em;
+}
+
+.paginationRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
 }
 </style>
