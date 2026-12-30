@@ -34,6 +34,8 @@ div
         v-btn Ga naar de chatbox!
 
   ui-card(v-if="commentsOn" title="Reageer en discussieer")
+    template(#buttons)
+      v-btn(:icon="mdiRefresh" size="small" density="comfortable" title="Reacties vernieuwen" aria-label="Reacties vernieuwen" @click="refreshComments" :loading="commentsStatus2 === 'pending'")
     comments-form.commentForm(@submitted="refreshComments")
     comments-thread(v-for='thread in comments' :key='thread.mainComment.id' :thread-summary='thread' @updated="refreshComments")
     .link
@@ -53,6 +55,7 @@ import type { TextValueResponse } from '~/api/contracts'
 import { apiEndpoints } from '~/api/endpoints'
 import { textKey } from '~/api/endpoints/text'
 import { queryKeys } from '~/api/queryKeys'
+import { mdiRefresh } from '@mdi/js'
 
 import List from "~/orm/List";
 import {useRepo} from "pinia-orm";
