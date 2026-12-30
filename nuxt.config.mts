@@ -31,7 +31,10 @@ export default defineNuxtConfig({
       auth0DatabaseConnection: process.env.NUXT_PUBLIC_AUTH0_DATABASE_CONNECTION || "Username-Password-Authentication",
       auth0Audience: process.env.NUXT_PUBLIC_AUTH0_AUDIENCE || "dev.tijdloze.stijnshome.be",
       auth0CallbackUri: process.env.NUXT_PUBLIC_AUTH0_CALLBACK_URI || "http://localhost:3000/auth/login",
-      auth0LogoutUri: process.env.NUXT_PUBLIC_AUTH0_LOGOUT_URI || "http://localhost:3000/"
+      auth0LogoutUri: process.env.NUXT_PUBLIC_AUTH0_LOGOUT_URI || "http://localhost:3000/",
+      gtag: {
+        id: process.env.NUXT_PUBLIC_GTAG_ID || ''
+      }
     }
   },
   /*
